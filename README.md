@@ -123,6 +123,7 @@ npm run build             # Next.js production build
 
 ---
 
+
 ## Version History
 
 This repository starts with an honest baseline commit of the iteratively developed project snapshot (no backdated or manufactured commits). See [CHANGELOG.md](CHANGELOG.md) for documented development milestones.
