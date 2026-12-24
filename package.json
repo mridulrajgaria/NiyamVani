@@ -1,0 +1,36 @@
+{
+  "name": "niyamvani",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NiyamVani — Voice-First Regulatory Navigator for Indian MSMEs (EY Techathon 7.0 PS3)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx scripts/run-eval.ts",
+    "eval:live": "tsx scripts/run-eval.ts --live",
+    "test:profile": "tsx scripts/test-profile-regression.ts",
+    "test:regulatory": "tsx scripts/test-regulatory-engine.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.3.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/node": "^22.15.21",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.7",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

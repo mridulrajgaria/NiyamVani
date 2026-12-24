@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Next.js build outputs
+.next/
+out/
+dist/
+build/
+
+# Environment & secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# TypeScript / Next generated files
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Logs & temporary files
+*.log
+*.tmp
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local browser recordings, screenshots & test artifacts
+*.mp4
+*.webm
+artifacts/
+scratch/
+test-results/
+playwright-report/
+screenshots/
+
+# Private uploaded documents
+uploads/
+tmp/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
