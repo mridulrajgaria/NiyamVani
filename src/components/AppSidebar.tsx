@@ -80,6 +80,7 @@ export function AppSidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen, onCloseMobile]);
 
+  const isHi = lang !== "english";
   const navItems: {
     id: NavSection;
     label: string;
@@ -87,30 +88,30 @@ export function AppSidebar({
     meta?: string;
     alert?: boolean;
   }[] = [
-    { id: "overview", label: "Overview", icon: Home },
+    { id: "overview", label: isHi ? "अवलोकन" : "Overview", icon: Home },
     {
       id: "business",
-      label: "Business Details",
+      label: isHi ? "व्यवसाय विवरण" : "Business Details",
       icon: Building2,
       meta: counts.conflicts > 0 ? String(counts.conflicts) : undefined,
       alert: counts.conflicts > 0,
     },
     {
       id: "requirements",
-      label: "Requirements",
+      label: isHi ? "आवश्यकताएँ" : "Requirements",
       icon: ClipboardCheck,
       meta: counts.activeRules > 0 ? String(counts.activeRules) : undefined,
     },
     {
       id: "documents",
-      label: "Your Papers",
+      label: isHi ? "आपके कागज़" : "Your Papers",
       icon: FolderOpen,
       meta: counts.docsRequired > 0 ? `${counts.docsUploaded}/${counts.docsRequired}` : undefined,
     },
-    { id: "application", label: "Application Preview", icon: FileText },
+    { id: "application", label: isHi ? "आवेदन पूर्वावलोकन" : "Application Preview", icon: FileText },
     {
       id: "help",
-      label: "Help Desk",
+      label: isHi ? "सहायता डेस्क" : "Help Desk",
       icon: MessageSquareText,
       meta: counts.escalations > 0 ? String(counts.escalations) : undefined,
       alert: counts.escalations > 0,
@@ -252,7 +253,7 @@ export function AppSidebar({
                       : "text-[#5C6860]"
                   )}
                 >
-                  {option === "hinglish" ? "Hinglish" : "English"}
+                  {option === "hinglish" ? "हिंदी" : "English"}
                 </button>
               ))}
             </div>
@@ -336,7 +337,15 @@ export function AppSidebar({
               geminiConfigured ? "bg-[#28734D]" : "bg-[#A66B24]"
             )}
           />
-          <span className="whitespace-nowrap">{geminiConfigured ? "Voice & doc reading ready" : "Offline mode"}</span>
+          <span className="whitespace-nowrap">
+            {geminiConfigured
+              ? isHi
+                ? "वॉइस और दस्तावेज़ तैयार"
+                : "Voice & doc reading ready"
+              : isHi
+              ? "ऑफ़लाइन मोड"
+              : "Offline mode"}
+          </span>
         </div>
       </div>
     </div>

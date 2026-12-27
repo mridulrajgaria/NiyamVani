@@ -41,10 +41,16 @@ interface OverviewViewProps {
   onOpenExport: (tab: "pack" | "draft" | "escalation") => void;
 }
 
-const STARTER_CHIPS = [
+const STARTER_CHIPS_EN = [
   "I make homemade pickles in Jaipur and sell around ₹25 lakh a year.",
   "I run a home bakery in Pune with ₹45 lakh yearly sales.",
   "I sell packaged snacks on Amazon from my rented kitchen.",
+];
+
+const STARTER_CHIPS_HI = [
+  "मैं जयपुर में घर का बना अचार बेचती हूँ, सालाना बिक्री लगभग ₹25 लाख है।",
+  "मेरी पुणे में होम बेकरी है और सालाना टर्नओवर ₹45 लाख है।",
+  "मैं किराए के किचन से Amazon पर पैकेज्ड नमकीन बेचती हूँ।",
 ];
 
 function humanBusinessType(pack: JourneyPack, entry: FactEntry | undefined): string | null {
@@ -262,13 +268,13 @@ export function OverviewView({
               </div>
               <h1 className="font-serif text-[30px] font-medium leading-[1.16] tracking-[-0.015em] text-[#29352E] sm:text-[38px]">
                 {lang === "hinglish"
-                  ? "Apne food business ke liye sahi licence samjhein."
+                  ? "अपने फ़ूड बिज़नेस के लिए सही लाइसेंस समझें।"
                   : "Know exactly which food licence you need."}
               </h1>
               <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#5B665F]">
                 {lang === "hinglish"
-                  ? "Aasan bhasha mein batayein aap kya banate ya bechte hain. Hum batayenge kaunsa licence lagta hai, kaunse papers chahiye, aur agla step kya hai."
-                  : "Tell us what food you make or sell, in plain English or Hinglish. We’ll show which FSSAI licence fits, which papers to arrange, and what to do next."}
+                  ? "आसान भाषा में बताएँ आप क्या बनाते या बेचते हैं। हम बताएँगे कौन-सा FSSAI लाइसेंस लगता है, कौन-से कागज़ चाहिए, और अगला कदम क्या है।"
+                  : "Tell us what food you make or sell, in plain English or Hindi. We’ll show which FSSAI licence fits, which papers to arrange, and what to do next."}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -277,7 +283,7 @@ export function OverviewView({
                   onClick={onOpenHelpDesk}
                   className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#214B3B] px-5 text-[13.5px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]"
                 >
-                  Start my assessment
+                  {lang === "hinglish" ? "मेरा आकलन शुरू करें" : "Start my assessment"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
@@ -285,7 +291,7 @@ export function OverviewView({
                   onClick={() => onNavigate("business")}
                   className="inline-flex h-11 items-center rounded-[8px] border border-[#CFC8B8] bg-[#F6F3EB] px-4 text-[13.5px] font-medium text-[#29352E] transition hover:bg-[#DCE5D9]/70"
                 >
-                  Fill details myself
+                  {lang === "hinglish" ? "विवरण खुद भरें" : "Fill details myself"}
                 </button>
               </div>
             </div>
@@ -305,10 +311,14 @@ export function OverviewView({
               htmlFor="overview-quick-input"
               className="font-serif text-[19px] font-medium text-[#29352E]"
             >
-              Tell us about your food business in one sentence
+              {lang === "hinglish"
+                ? "अपने फ़ूड बिज़नेस के बारे में एक वाक्य में बताएँ"
+                : "Tell us about your food business in one sentence"}
             </label>
             <p className="mt-0.5 text-[13px] text-[#6D4908]">
-              Type, tap an example below, or use the microphone on Help Desk.
+              {lang === "hinglish"
+                ? "लिखें, नीचे दिया उदाहरण चुनें, या सहायता डेस्क पर माइक से बोलें।"
+                : "Type, tap an example below, or use the microphone on Help Desk."}
             </p>
             <form
               onSubmit={handleQuickSubmit}
@@ -320,7 +330,11 @@ export function OverviewView({
                 type="text"
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
-                placeholder="Example: My name is Kavita. I make homemade snacks in Jaipur."
+                placeholder={
+                  lang === "hinglish"
+                    ? "उदाहरण: मेरा नाम कविता है। मैं जयपुर में घर से नमकीन बनाती हूँ।"
+                    : "Example: My name is Kavita. I make homemade snacks in Jaipur."
+                }
                 className="h-11 min-w-0 flex-1 rounded-[8px] border border-[#D8B970] bg-[#FFFFFF] px-3.5 text-[14px] text-[#29352E] placeholder:text-[#6E7872] focus:border-[#214B3B]"
               />
               <button
@@ -328,7 +342,7 @@ export function OverviewView({
                 disabled={!quickText.trim()}
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-[#214B3B] px-5 text-[13.5px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C] disabled:opacity-40"
               >
-                Continue
+                {lang === "hinglish" ? "आगे बढ़ें" : "Continue"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
               <button
@@ -338,12 +352,12 @@ export function OverviewView({
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 text-[13px] font-medium text-[#214B3B] transition hover:bg-[#DCE5D9]/50"
               >
                 <Mic strokeWidth={1.7} className="h-4 w-4" />
-                <span className="sm:hidden">Speak instead</span>
+                <span className="sm:hidden">{lang === "hinglish" ? "बोलकर बताएँ" : "Speak instead"}</span>
               </button>
             </form>
 
             <div className="mt-3 flex flex-wrap gap-2">
-              {STARTER_CHIPS.map((chip) => (
+              {(lang === "hinglish" ? STARTER_CHIPS_HI : STARTER_CHIPS_EN).map((chip) => (
                 <button
                   key={chip}
                   type="button"
@@ -359,21 +373,33 @@ export function OverviewView({
           {/* Simple 3-part explanation using differentiated color markers */}
           <section className="mt-8 grid grid-cols-1 gap-6 border-b border-[#E2DDD0] pb-8 sm:grid-cols-3">
             <div className="border-t-2 border-[#214B3B] pt-3">
-              <p className="text-[12px] font-semibold text-[#214B3B]">1 · Share what you make</p>
+              <p className="text-[12px] font-semibold text-[#214B3B]">
+                {lang === "hinglish" ? "1 · बताएँ आप क्या बनाते हैं" : "1 · Share what you make"}
+              </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                Speak or type naturally in English or Hinglish. You can also upload an existing paper or product label.
+                {lang === "hinglish"
+                  ? "हिंदी या English में बोलकर या लिखकर बताएँ। आप कोई पुराना कागज़ या लेबल फ़ोटो भी अपलोड कर सकते हैं।"
+                  : "Speak or type naturally in English or Hindi. You can also upload an existing paper or product label."}
               </p>
             </div>
             <div className="border-t-2 border-[#E8B95F] pt-3">
-              <p className="text-[12px] font-semibold text-[#6D4908]">2 · Understand what applies</p>
+              <p className="text-[12px] font-semibold text-[#6D4908]">
+                {lang === "hinglish" ? "2 · समझें क्या लागू होता है" : "2 · Understand what applies"}
+              </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                We explain every requirement in plain language and ask one simple question when anything is unclear.
+                {lang === "hinglish"
+                  ? "हम हर ज़रूरत को सरल भाषा में समझाते हैं और कोई बात अधूरी हो तो एक छोटा सवाल पूछते हैं।"
+                  : "We explain every requirement in plain language and ask one simple question when anything is unclear."}
               </p>
             </div>
             <div className="border-t-2 border-[#C87958] pt-3">
-              <p className="text-[12px] font-semibold text-[#843B21]">3 · Get ready before applying</p>
+              <p className="text-[12px] font-semibold text-[#843B21]">
+                {lang === "hinglish" ? "3 · आवेदन से पहले तैयार हों" : "3 · Get ready before applying"}
+              </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                Tick off your papers, fix any mismatches, and print a clear practice draft before visiting FoSCoS.
+                {lang === "hinglish"
+                  ? "अपने कागज़ पूरे करें, अंतर सुधारें, और FoSCoS पोर्टल पर जाने से पहले साफ़ ड्राफ्ट प्रिंट करें।"
+                  : "Tick off your papers, fix any mismatches, and print a clear practice draft before visiting FoSCoS."}
               </p>
             </div>
           </section>
@@ -692,14 +718,14 @@ export function OverviewView({
                     onClick={() => onUpdateFact(evaluation.nextQuestion!.id, true)}
                     className="inline-flex h-9 items-center rounded-[7px] bg-[#214B3B] px-4 text-[13px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]"
                   >
-                    Yes
+                    {lang === "hinglish" ? "हाँ" : "Yes"}
                   </button>
                   <button
                     type="button"
                     onClick={() => onUpdateFact(evaluation.nextQuestion!.id, false)}
                     className="h-9 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-4 text-[13px] font-medium text-[#29352E] transition hover:bg-[#F6F3EB]"
                   >
-                    No
+                    {lang === "hinglish" ? "नहीं" : "No"}
                   </button>
                 </div>
               ) : (
@@ -805,8 +831,8 @@ export function OverviewView({
               onChange={(e) => setQuickText(e.target.value)}
               placeholder={
                 lang === "hinglish"
-                  ? "Jaise: Mera kitchen rented hai aur abhi NOC nahi hai..."
-                  : "Example: My kitchen is rented and I don’t have the landlord letter yet..."
+                  ? "उदाहरण: मेरा किचन किराए पर है और अभी NOC नहीं है…"
+                  : "Example: My kitchen is rented and I don’t have the landlord letter yet…"
               }
               className="h-10 min-w-0 flex-1 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 text-[13.5px] text-[#29352E] placeholder:text-[#6E7872] focus:border-[#214B3B]"
             />

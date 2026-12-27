@@ -73,8 +73,8 @@ function buildWelcomeMessage(pack: JourneyPack): ConversationMessage {
   return {
     id: makeId("msg"),
     role: "assistant",
-    content: `Namaste! Main ${pack.title} ke liye aapki guide hoon. Apne business ke baare mein bolein ya likhein — ya upar diye example se try karein.`,
-    contentEnglish: `Hello! I'm here to help you navigate ${pack.title}. Tell me about your business by voice or text, or click the example story above.`,
+    content: `नमस्ते! मैं ${pack.title} के लिए आपकी गाइड हूँ। अपने व्यवसाय के बारे में बोलकर या लिखकर बताएँ — या ऊपर दिए गए उदाहरण से शुरुआत करें।`,
+    contentEnglish: `Hello! I'm here to help you navigate ${pack.title}. Tell me about your business by voice or text, or try the example story above.`,
     timestamp: new Date().toISOString(),
     sourceIds: pack.sources.slice(0, 2).map((s) => s.id),
   };
@@ -126,6 +126,13 @@ export function NiyamVaniApp() {
       .then((d) => setGeminiConfigured(Boolean(d.geminiConfigured)))
       .catch(() => {});
   }, []);
+
+  // Switch document language & font family (Devanagari fonts for Hindi, Geist/Newsreader for English)
+  useEffect(() => {
+    const code = lang === "english" ? "en" : "hi";
+    document.documentElement.lang = code;
+    document.documentElement.dataset.lang = code;
+  }, [lang]);
 
   // Restore non-document case state from prototype localStorage persistence once on mount
   useEffect(() => {
@@ -360,14 +367,14 @@ export function NiyamVaniApp() {
     let en = llmEnglish || "";
 
     if (conflictDescriptions.length > 0) {
-      hi += `${hi ? " " : ""}⚠️ Ek detail pichli jankari se match nahi kar rahi — Business Details mein confirm karein.`;
+      hi += `${hi ? " " : ""}⚠️ एक जानकारी पिछली जानकारी से मेल नहीं खा रही — कृपया 'व्यवसाय विवरण' में पुष्टि करें।`;
       en += `${en ? " " : ""}⚠️ A detail conflicts with earlier information and was NOT overwritten. Please resolve it in Business Details.`;
     }
     if (evalRes.lowConfidenceFacts.length > 0) {
       const names = evalRes.lowConfidenceFacts
         .map((f) => activePack.factFields.find((d) => d.id === f.fieldId)?.label ?? f.fieldId)
         .join(", ");
-      hi += `${hi ? " " : ""}Confirm karein: ${names} (kam confidence ke kaaran abhi decision mein count nahi hua).`;
+      hi += `${hi ? " " : ""}कृपया पुष्टि करें: ${names} (कम स्पष्टता के कारण अभी निर्णय में शामिल नहीं किया गया)।`;
       en += `${en ? " " : ""}Please confirm: ${names} (held from determining your license due to low confidence).`;
     }
 
@@ -375,18 +382,18 @@ export function NiyamVaniApp() {
       hi += `${hi ? " " : ""}${critEsc.def.reasonHinglish}`;
       en += `${en ? " " : ""}${critEsc.def.reasonEnglish}`;
     } else if (diff && diff.fromPathwayId !== diff.toPathwayId) {
-      hi += `${hi ? " " : ""}Aapka license type badal gaya: ${diff.fromPathwayLabel} se ${diff.toPathwayLabel}. Checklist update ho gayi hai.`;
+      hi += `${hi ? " " : ""}आपका अनुशंसित लाइसेंस बदल गया है: ${diff.fromPathwayLabel} से ${diff.toPathwayLabel}। सूची अपडेट हो गई है।`;
       en += `${en ? " " : ""}Your recommended license updated from ${diff.fromPathwayLabel} to ${diff.toPathwayLabel}. Your checklist is now up to date.`;
     } else if (pw) {
-      hi += `${hi ? " " : ""}Aapke liye sahi option: ${pw.label} (${pw.formName}).`;
+      hi += `${hi ? " " : ""}आपके लिए उपयुक्त विकल्प: ${pw.label} (${pw.formName})।`;
       en += `${en ? " " : ""}Recommended option: ${pw.label} (${pw.formName}).`;
     } else {
-      hi += `${hi ? " " : ""}Sahi license batane ke liye thodi aur jankari chahiye. Niche diya chhota sawal answer karein.`;
+      hi += `${hi ? " " : ""}सही लाइसेंस बताने के लिए थोड़ी और जानकारी चाहिए। नीचे दिया छोटा सवाल बताएँ।`;
       en += `${en ? " " : ""}A few more details are needed to pick the right license. Please answer the quick question below.`;
     }
 
     if (evalRes.blockers.length > 0) {
-      hi += ` Abhi zaroori step baaki hai: ${evalRes.blockers.map((b) => b.def.title).join(", ")}.`;
+      hi += ` अभी ज़रूरी कदम बाकी है: ${evalRes.blockers.map((b) => b.def.title).join(", ")}।`;
       en += ` Still needed before applying: ${evalRes.blockers.map((b) => b.def.title).join(", ")}.`;
     }
 
@@ -1136,7 +1143,7 @@ export function NiyamVaniApp() {
                         : "border-transparent text-[#6E7872] hover:text-[#29352E]"
                     )}
                   >
-                    Help Desk
+                    {lang === "english" ? "Help Desk" : "सहायता डेस्क"}
                   </button>
                   <button
                     type="button"
@@ -1148,7 +1155,7 @@ export function NiyamVaniApp() {
                         : "border-transparent text-[#6E7872] hover:text-[#29352E]"
                     )}
                   >
-                    <span>Needs Official Help</span>
+                    <span>{lang === "english" ? "Needs Official Help" : "अधिकारी से पूछें"}</span>
                     {evaluation.counts.escalationsTriggered > 0 && (
                       <span className="text-[11.5px] font-semibold tabular-nums text-[#843B21]">
                         {evaluation.counts.escalationsTriggered}

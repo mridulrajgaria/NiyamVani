@@ -315,8 +315,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "owner_name",
       label: "Owner / Applicant Name",
-      hinglishLabel: "Maalik / Applicant ka naam",
-      questionHinglish: "Aapka (applicant ya owner ka) poora naam kya hai?",
+      hinglishLabel: "मालिक / आवेदक का नाम",
+      questionHinglish: "आपका (आवेदक या मालिक का) पूरा नाम क्या है?",
       questionEnglish: "What is the owner or applicant's name?",
       type: "string",
       category: "identity",
@@ -328,8 +328,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "business_name",
       label: "Business / Brand Name",
-      hinglishLabel: "Business ya Brand ka naam",
-      questionHinglish: "Aapke food business ya brand ka naam kya hai?",
+      hinglishLabel: "व्यवसाय या ब्रांड का नाम",
+      questionHinglish: "आपके फ़ूड बिज़नेस या ब्रांड का नाम क्या है?",
       questionEnglish: "What is your food business or brand name?",
       type: "string",
       category: "identity",
@@ -341,8 +341,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "legal_entity_name",
       label: "Legal Entity Name",
-      hinglishLabel: "Registered Legal Entity ka naam (agar alag ho)",
-      questionHinglish: "Agar company/firm ka registered legal naam brand se alag hai, toh kya hai? (Optional)",
+      hinglishLabel: "पंजीकृत कानूनी इकाई का नाम (यदि अलग हो)",
+      questionHinglish: "यदि कंपनी/फ़र्म का पंजीकृत कानूनी नाम ब्रांड से अलग है, तो क्या है? (वैकल्पिक)",
       questionEnglish: "If registered under a separate legal entity name, what is it? (Optional)",
       type: "string",
       category: "identity",
@@ -355,8 +355,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "city_name",
       label: "City / Town",
-      hinglishLabel: "Shehar (City)",
-      questionHinglish: "Aapka food unit ya kitchen kis shehar mein hai?",
+      hinglishLabel: "शहर / कस्बा",
+      questionHinglish: "आपकी फ़ूड यूनिट या किचन किस शहर में है?",
       questionEnglish: "Which city or town is your food business located in?",
       type: "string",
       category: "geography",
@@ -368,17 +368,17 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "entity_type",
       label: "Constitution / Entity Type",
-      hinglishLabel: "Business structure (Proprietorship / Partnership / Pvt Ltd)",
+      hinglishLabel: "व्यवसाय का प्रकार (प्रोप्राइटरशिप / पार्टनरशिप / प्रा. लि.)",
       questionHinglish:
-        "Business kis structure mein hai — individual/proprietorship, partnership/LLP, ya Private Limited company?",
+        "आपका व्यवसाय किस संरचना में है — व्यक्तिगत/प्रोप्राइटरशिप, पार्टनरशिप/LLP, या प्राइवेट लिमिटेड कंपनी?",
       questionEnglish:
         "What is the legal constitution — proprietorship, partnership/LLP, or Private Limited company?",
       type: "enum",
       options: [
-        { value: "proprietorship", label: "Proprietorship / Individual", hinglishLabel: "Proprietorship / Personal" },
-        { value: "partnership_llp", label: "Partnership / LLP", hinglishLabel: "Partnership ya LLP" },
-        { value: "pvt_ltd", label: "Pvt Ltd / Company", hinglishLabel: "Private Limited Company" },
-        { value: "cooperative", label: "Co-operative / Trust", hinglishLabel: "Co-operative ya Trust" },
+        { value: "proprietorship", label: "Proprietorship / Individual", hinglishLabel: "प्रोप्राइटरशिप / व्यक्तिगत" },
+        { value: "partnership_llp", label: "Partnership / LLP", hinglishLabel: "पार्टनरशिप या LLP" },
+        { value: "pvt_ltd", label: "Pvt Ltd / Company", hinglishLabel: "प्राइवेट लिमिटेड कंपनी" },
+        { value: "cooperative", label: "Co-operative / Trust", hinglishLabel: "को-ऑपरेटिव या ट्रस्ट" },
       ],
       category: "identity",
       priority: 82,
@@ -389,19 +389,19 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "kind_of_business",
       label: "Kind of Business (KoB)",
-      hinglishLabel: "Kaam ka prakar (Manufacturing / Cloud Kitchen / Trading / Repacking / E-commerce Platform)",
+      hinglishLabel: "काम का प्रकार (निर्माण / क्लाउड किचन / व्यापार / रीपैकिंग / ऑनलाइन प्लेटफ़ॉर्म)",
       questionHinglish:
-        "Aapka main kaam kya hai — khud manufacture/process karte hain, cloud kitchen/restaurant chalate hain, sirf trade/retail, repacking, ya online marketplace platform chala rahe hain?",
+        "आपका मुख्य काम क्या है — खुद निर्माण/प्रोसेसिंग करते हैं, क्लाउड किचन/रेस्तरां चलाते हैं, रिटेल/थोक व्यापार, रीपैकिंग, या ऑनलाइन मार्केटप्लेस प्लेटफ़ॉर्म चला रहे हैं?",
       questionEnglish:
         "What is your primary Kind of Business (manufacturer, food service/cloud kitchen, retail/wholesale, repacker, or e-commerce platform)?",
       type: "enum",
       options: [
-        { value: "home_kitchen", label: "Home Kitchen / Petty Food", hinglishLabel: "Home Kitchen / Chhota Business" },
-        { value: "manufacturer", label: "Manufacturer / Processor", hinglishLabel: "Manufacturing / Processing" },
-        { value: "restaurant_cloud", label: "Restaurant / Cloud Kitchen", hinglishLabel: "Restaurant / Cloud Kitchen" },
-        { value: "retailer_wholesaler", label: "Retailer / Wholesaler / Trader", hinglishLabel: "Retail / Wholesale / Trading" },
-        { value: "repacker", label: "Repacker / Relabeller", hinglishLabel: "Repacking / Relabelling" },
-        { value: "ecommerce_platform", label: "E-Commerce Marketplace Platform", hinglishLabel: "E-Commerce Marketplace Platform" },
+        { value: "home_kitchen", label: "Home Kitchen / Petty Food", hinglishLabel: "होम किचन / छोटा व्यवसाय" },
+        { value: "manufacturer", label: "Manufacturer / Processor", hinglishLabel: "निर्माण / प्रोसेसिंग" },
+        { value: "restaurant_cloud", label: "Restaurant / Cloud Kitchen", hinglishLabel: "रेस्तरां / क्लाउड किचन" },
+        { value: "retailer_wholesaler", label: "Retailer / Wholesaler / Trader", hinglishLabel: "रिटेल / थोक / व्यापार" },
+        { value: "repacker", label: "Repacker / Relabeller", hinglishLabel: "रीपैकिंग / रीलेबलिंग" },
+        { value: "ecommerce_platform", label: "E-Commerce Marketplace Platform", hinglishLabel: "ई-कॉमर्स मार्केटप्लेस प्लेटफ़ॉर्म" },
       ],
       category: "activity",
       priority: 98,
@@ -412,9 +412,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "annual_turnover_inr",
       label: "Expected Annual Turnover",
-      hinglishLabel: "Saalana turnover (₹)",
+      hinglishLabel: "सालाना बिक्री / टर्नओवर (₹)",
       questionHinglish:
-        "Is saal aapka expected ya actual annual turnover kitna hai (lakh ya crore mein bata sakte hain)?",
+        "इस साल आपकी अनुमानित या वास्तविक सालाना बिक्री (टर्नओवर) कितनी है? आप लाख या करोड़ में बता सकते हैं।",
       questionEnglish: "What is your actual or projected annual turnover in INR?",
       type: "number",
       unit: "INR",
@@ -428,9 +428,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "daily_capacity_kg",
       label: "Daily Production Capacity",
-      hinglishLabel: "Rozana production capacity (kg/L per day)",
+      hinglishLabel: "रोज़ाना उत्पादन क्षमता (किग्रा/लीटर प्रति दिन)",
       questionHinglish:
-        "Agar manufacture ya process karte hain, toh rozana lagbhag kitna kg ya litre production hota hai?",
+        "यदि आप खाद्य सामग्री बनाते या प्रोसेस करते हैं, तो रोज़ाना लगभग कितने किग्रा या लीटर उत्पादन होता है?",
       questionEnglish: "If manufacturing/processing, what is your approximate daily capacity (kg or litres per day)?",
       type: "number",
       unit: "kg/L per day",
@@ -443,9 +443,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "multi_state_ops",
       label: "Multi-State Operations / Warehousing",
-      hinglishLabel: "Ek se zyada states mein operation / branch / warehouse",
+      hinglishLabel: "एक से ज़्यादा राज्यों में काम / शाखा / गोदाम",
       questionHinglish:
-        "Kya aap ek se zyada states mein apna office, unit, ya fulfillment warehouse operate karte hain?",
+        "क्या आप एक से ज़्यादा राज्यों में अपना ऑफ़िस, यूनिट, या गोदाम (वेयरहाउस) चलाते हैं?",
       questionEnglish: "Do you operate branches, units, or warehouses across more than one Indian state?",
       type: "boolean",
       category: "geography",
@@ -457,9 +457,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "interstate_ecommerce",
       label: "Interstate E-Commerce / Online Marketplace Selling",
-      hinglishLabel: "Amazon/Flipkart/D2C se dusre states mein online bikri",
+      hinglishLabel: "ऑनलाइन (Amazon/Flipkart/D2C) से दूसरे राज्यों में बिक्री",
       questionHinglish:
-        "Kya aap apne food products Amazon, Flipkart ya kisi online marketplace/D2C channel ke through dusre states mein bechte hain?",
+        "क्या आप अपने उत्पाद Amazon, Flipkart या किसी ऑनलाइन प्लेटफ़ॉर्म के ज़रिए दूसरे राज्यों में बेचते हैं?",
       questionEnglish: "Do you sell packaged food across states via e-commerce marketplaces or D2C shipping?",
       type: "boolean",
       category: "geography",
@@ -471,8 +471,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "import_export",
       label: "Imports or Exports Food Products",
-      hinglishLabel: "Food import ya export karte hain?",
-      questionHinglish: "Kya aap food products ya ingredients import ya export karte hain?",
+      hinglishLabel: "क्या खाद्य उत्पाद आयात या निर्यात करते हैं?",
+      questionHinglish: "क्या आप खाद्य उत्पाद या कच्चा माल आयात (Import) या निर्यात (Export) करते हैं?",
       questionEnglish: "Do you import or export food products or ingredients?",
       type: "boolean",
       category: "geography",
@@ -484,9 +484,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "central_govt_premises",
       label: "Airport / Railway / Seaport / Central Premises",
-      hinglishLabel: "Airport / Railway station / Seaport / Central Govt premises",
+      hinglishLabel: "एयरपोर्ट / रेलवे स्टेशन / बंदरगाह / केंद्र सरकार परिसर",
       questionHinglish:
-        "Kya aapka outlet kisi airport, railway station, seaport ya central government premises mein hai?",
+        "क्या आपकी दुकान या यूनिट किसी एयरपोर्ट, रेलवे स्टेशन, बंदरगाह या केंद्र सरकार के परिसर में है?",
       questionEnglish: "Is the food business located in an airport, railway station, seaport, or central govt premises?",
       type: "boolean",
       category: "geography",
@@ -498,8 +498,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "state_name",
       label: "Primary State",
-      hinglishLabel: "Mukhya rajya (State)",
-      questionHinglish: "Aapka main food unit ya kitchen kis state aur city mein situated hai?",
+      hinglishLabel: "मुख्य राज्य",
+      questionHinglish: "आपकी मुख्य फ़ूड यूनिट या किचन किस राज्य में स्थित है?",
       questionEnglish: "Which state is your primary food premises located in?",
       type: "string",
       category: "geography",
@@ -511,13 +511,13 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "premises_ownership",
       label: "Premises Ownership",
-      hinglishLabel: "Jagah khud ki hai ya kiraye (rented) par?",
-      questionHinglish: "Jahan kaam hota hai woh premises aapka khud ka hai ya rented/leased hai?",
+      hinglishLabel: "जगह खुद की है या किराए पर?",
+      questionHinglish: "जहाँ आप काम करते हैं वह जगह आपकी खुद की है या किराए/लीज़ पर है?",
       questionEnglish: "Are the business premises owned or rented/leased?",
       type: "enum",
       options: [
-        { value: "owned", label: "Owned", hinglishLabel: "Khud ka (Owned)" },
-        { value: "rented", label: "Rented / Leased", hinglishLabel: "Kiraye par (Rented/Leased)" },
+        { value: "owned", label: "Owned", hinglishLabel: "खुद की (स्वामित्व)" },
+        { value: "rented", label: "Rented / Leased", hinglishLabel: "किराए / लीज़ पर" },
       ],
       category: "premises",
       priority: 78,
@@ -528,9 +528,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_premises_noc",
       label: "Landlord / Society / Premises NOC Available",
-      hinglishLabel: "Landlord ya Society NOC uplabdh hai?",
+      hinglishLabel: "मकान मालिक या सोसायटी का NOC उपलब्ध है?",
       questionHinglish:
-        "Agar premises rented ya residential society mein hai, toh kya owner/society ka No Objection Certificate (NOC) ready hai?",
+        "यदि जगह किराए पर या सोसायटी में है, तो क्या मालिक/सोसायटी का अनापत्ति प्रमाण पत्र (NOC) तैयार है?",
       questionEnglish: "Do you have the Landlord / Society No Objection Certificate (NOC) for the premises?",
       type: "boolean",
       category: "premises",
@@ -542,9 +542,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "uses_groundwater",
       label: "Uses Borewell / Groundwater",
-      hinglishLabel: "Commercial processing ke liye borewell/groundwater use hota hai?",
+      hinglishLabel: "क्या बोरवेल या भूजल का उपयोग होता है?",
       questionHinglish:
-        "Kya food processing ya kitchen mein borewell/groundwater extract karke use kiya ja raha hai?",
+        "क्या फ़ूड प्रोसेसिंग या किचन के लिए बोरवेल / भूजल (ग्राउंडवाटर) निकाला जा रहा है?",
       questionEnglish: "Do you extract groundwater/borewell water for commercial food processing?",
       type: "boolean",
       category: "premises",
@@ -556,9 +556,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_water_test_report",
       label: "NABL Water Potability Test Report",
-      hinglishLabel: "NABL Water Testing Report available hai?",
+      hinglishLabel: "NABL जल परीक्षण रिपोर्ट उपलब्ध है?",
       questionHinglish:
-        "Kya aapke paas NABL-accredited lab se paani ki chemical aur bacteriological potability test report hai?",
+        "क्या आपके पास NABL मान्यता प्राप्त लैब से पानी की रासायनिक और जीवाणु जाँच रिपोर्ट है?",
       questionEnglish: "Do you have an NABL-accredited lab water potability test report?",
       type: "boolean",
       category: "compliance",
@@ -570,8 +570,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "water_used_as_ingredient",
       label: "Water Used as Food Ingredient",
-      hinglishLabel: "Kya paani khane/product mein ingredient ki tarah use hota hai?",
-      questionHinglish: "Kya aapke food product ya processing mein paani ingredient ki tarah use hota hai?",
+      hinglishLabel: "क्या पानी खाद्य उत्पाद में सामग्री के रूप में इस्तेमाल होता है?",
+      questionHinglish: "क्या आपके खाद्य उत्पाद या प्रोसेसिंग में पानी एक सामग्री के रूप में इस्तेमाल होता है?",
       questionEnglish: "Is water used as an ingredient in your food manufacturing/processing?",
       type: "boolean",
       category: "activity",
@@ -583,8 +583,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "is_packaged_water_or_carbonated",
       label: "Packaged Drinking / Mineral / Carbonated Water",
-      hinglishLabel: "Packaged drinking water / mineral water / carbonated water unit?",
-      questionHinglish: "Kya aap packaged drinking water, mineral water, ya carbonated water banate hain?",
+      hinglishLabel: "पैकेज्ड ड्रिंकिंग / मिनरल / कार्बोनेटेड वॉटर यूनिट?",
+      questionHinglish: "क्या आप पैकेज्ड ड्रिंकिंग वॉटर, मिनरल वॉटर, या कार्बोनेटेड वॉटर बनाते हैं?",
       questionEnglish: "Do you manufacture packaged drinking water, mineral water, or carbonated water?",
       type: "boolean",
       category: "activity",
@@ -596,8 +596,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_pesticide_residue_report",
       label: "Water Pesticide Residues Report",
-      hinglishLabel: "Pesticide residues test report available hai?",
-      questionHinglish: "Packaged/carbonated water ke liye pesticide residues test report ready hai?",
+      hinglishLabel: "कीटनाशक अवशेष (पेस्टीसाइड) जल जाँच रिपोर्ट तैयार है?",
+      questionHinglish: "पैकेज्ड/कार्बोनेटेड पानी के लिए पेस्टीसाइड अवशेष जाँच रिपोर्ट तैयार है?",
       questionEnglish: "Do you have the pesticide residues test report for water used as an ingredient?",
       type: "boolean",
       category: "compliance",
@@ -609,20 +609,20 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "ecommerce_role",
       label: "E-Commerce / ONDC Participation Role",
-      hinglishLabel: "Online / ONDC role (Seller vs Platform vs Buyer/Seller App)",
+      hinglishLabel: "ऑनलाइन / ONDC भूमिका (विक्रेता बनाम प्लेटफ़ॉर्म)",
       questionHinglish:
-        "Agar online bechte hain, toh aapka role kya hai — marketplace seller, brand owner/manufacturer, apna e-commerce platform, ya ONDC Buyer/Seller App?",
+        "यदि आप ऑनलाइन बेचते हैं, तो आपकी भूमिका क्या है — मार्केटप्लेस विक्रेता, ब्रांड मालिक/निर्माता, खुद का प्लेटफ़ॉर्म, या ONDC ऐप?",
       questionEnglish:
         "If selling online, what is your role: third-party marketplace seller, brand owner/manufacturer, own e-commerce platform, or ONDC Buyer/Seller App?",
       type: "enum",
       options: [
-        { value: "none", label: "Not Selling Online", hinglishLabel: "Online bikri nahi" },
-        { value: "marketplace_seller", label: "Individual Marketplace Seller", hinglishLabel: "Amazon/Flipkart/Swiggy Seller" },
-        { value: "brand_owner_manufacturer", label: "Brand Owner / Manufacturer Selling Online", hinglishLabel: "Brand Owner / Manufacturer" },
-        { value: "ecommerce_platform", label: "E-Commerce Marketplace Operator", hinglishLabel: "Marketplace Platform Operator" },
-        { value: "own_ecommerce_platform", label: "Own E-Commerce Platform (Direct)", hinglishLabel: "Khud ka E-Commerce Platform" },
-        { value: "ondc_buyer_app", label: "ONDC Buyer-Side App", hinglishLabel: "ONDC Buyer App" },
-        { value: "ondc_seller_app", label: "ONDC Seller-Side App", hinglishLabel: "ONDC Seller App" },
+        { value: "none", label: "Not Selling Online", hinglishLabel: "ऑनलाइन बिक्री नहीं" },
+        { value: "marketplace_seller", label: "Individual Marketplace Seller", hinglishLabel: "Amazon/Flipkart/Swiggy विक्रेता" },
+        { value: "brand_owner_manufacturer", label: "Brand Owner / Manufacturer Selling Online", hinglishLabel: "ब्रांड मालिक / निर्माता" },
+        { value: "ecommerce_platform", label: "E-Commerce Marketplace Operator", hinglishLabel: "मार्केटप्लेस प्लेटफ़ॉर्म संचालक" },
+        { value: "own_ecommerce_platform", label: "Own E-Commerce Platform (Direct)", hinglishLabel: "खुद का ई-कॉमर्स प्लेटफ़ॉर्म" },
+        { value: "ondc_buyer_app", label: "ONDC Buyer-Side App", hinglishLabel: "ONDC बायर ऐप" },
+        { value: "ondc_seller_app", label: "ONDC Seller-Side App", hinglishLabel: "ONDC सेलर ऐप" },
       ],
       category: "activity",
       priority: 93,
@@ -633,8 +633,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_iec_code",
       label: "DGFT Import Export Code (IEC) Available",
-      hinglishLabel: "DGFT IEC certificate ready hai?",
-      questionHinglish: "Kya aapke paas active DGFT Import Export Code (IEC) hai?",
+      hinglishLabel: "DGFT IEC प्रमाणपत्र तैयार है?",
+      questionHinglish: "क्या आपके पास सक्रिय DGFT इम्पोर्ट एक्सपोर्ट कोड (IEC) है?",
       questionEnglish: "Do you currently hold an active DGFT Import Export Code (IEC)?",
       type: "boolean",
       category: "compliance",
@@ -646,9 +646,9 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_proprietary_or_herbal_claims",
       label: "Proprietary / Herbal / Health-Claim Food",
-      hinglishLabel: "Herbal / Immunity / Proprietary food product?",
+      hinglishLabel: "हर्बल / इम्युनिटी / प्रोपराइटरी खाद्य उत्पाद?",
       questionHinglish:
-        "Kya aap koi non-standardized herbal, immunity-boosting ya proprietary health-claim food product bana rahe hain?",
+        "क्या आप कोई गैर-मानकीकृत हर्बल, इम्युनिटी बढ़ाने वाला या स्वास्थ्य दावे वाला खाद्य उत्पाद बना रहे हैं?",
       questionEnglish:
         "Are you making any non-standardized, herbal, medicinal/health-claim, or proprietary food product?",
       type: "boolean",
@@ -661,8 +661,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "has_food_safety_plan",
       label: "FSMS / Hygiene Plan Ready",
-      hinglishLabel: "Food Safety Management System (FSMS) plan ready hai?",
-      questionHinglish: "Kya aapka basic hygiene ya FSMS plan documented hai?",
+      hinglishLabel: "फ़ूड सेफ़्टी मैनेजमेंट सिस्टम (FSMS) योजना तैयार है?",
+      questionHinglish: "क्या आपकी स्वच्छता या FSMS योजना लिखित रूप में तैयार है?",
       questionEnglish: "Do you have a documented Food Safety Management System (FSMS) plan?",
       type: "boolean",
       category: "compliance",
@@ -674,8 +674,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "food_categories",
       label: "Main Food Product Categories",
-      hinglishLabel: "Main food items / category",
-      questionHinglish: "Aap kaunse main food products banate ya bechte hain (jaise namkeen, bakery, snacks, meals)?",
+      hinglishLabel: "मुख्य खाद्य उत्पाद / श्रेणी",
+      questionHinglish: "आप कौन-से मुख्य खाद्य उत्पाद बनाते या बेचते हैं (जैसे नमकीन, बेकरी, स्नैक्स, भोजन)?",
       questionEnglish: "Which food products or categories do you handle?",
       type: "string",
       category: "activity",
@@ -687,8 +687,8 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "requested_official_approval",
       label: "Requested Guaranteed Approval / Certification",
-      hinglishLabel: "Official license approval ya legal confirmation maanga",
-      questionHinglish: "Kya user system se official FSSAI approval ya legal guarantee maang raha hai?",
+      hinglishLabel: "आधिकारिक लाइसेंस अनुमोदन या कानूनी गारंटी माँगी",
+      questionHinglish: "क्या उपयोगकर्ता सिस्टम से आधिकारिक FSSAI अनुमोदन या कानूनी गारंटी माँग रहा है?",
       questionEnglish: "Did the user request an official compliance certification or guaranteed license approval?",
       type: "boolean",
       category: "compliance",
@@ -708,7 +708,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       feeGuide: "₹7,500 / year (standard guide fee; verify current FoSCoS schedule)",
       validity: "Perpetual validity (subject to annual fee & compliance, w.e.f. 1 Apr 2026)",
       summaryHinglish:
-        "Aapke business facts (turnover >₹50 Cr, ya import/export, ya multi-state/e-commerce platform/interstate online category) ki wajah se **Central License (Form B)** applicable pathway dikh raha hai.",
+        "आपके व्यवसाय की जानकारी (₹50 करोड़ से अधिक टर्नओवर, या आयात/निर्यात, या एक से ज़्यादा राज्य/ऑनलाइन प्लेटफ़ॉर्म) के आधार पर **FSSAI सेंट्रल लाइसेंस (फ़ॉर्म B)** लागू होता है।",
       summaryEnglish:
         "Based on your business profile (turnover >₹50 Cr, import/export, multi-state operations, e-commerce marketplace, or central govt premises), **FSSAI Central License (Form B)** is the applicable pathway.",
       accent: "indigo",
@@ -786,7 +786,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       feeGuide: "₹2,000 – ₹5,000 / year (varies by state & business category)",
       validity: "Perpetual validity (subject to annual fee & compliance, w.e.f. 1 Apr 2026)",
       summaryHinglish:
-        "Single-state operation ke saath turnover **₹1.5 Cr se ₹50 Cr** ke beech (ya manufacturing capacity >100 kg/L per day) hone par **State License (Form B)** applicable pathway hai.",
+        "एक ही राज्य में **₹1.5 करोड़ से ₹50 करोड़** के बीच टर्नओवर (या 100 किग्रा/लीटर प्रति दिन से अधिक उत्पादन क्षमता) होने पर **FSSAI स्टेट लाइसेंस (फ़ॉर्म B)** लागू होता है।",
       summaryEnglish:
         "For single-state food businesses with annual turnover **above ₹1.5 Cr up to ₹50 Cr** (or manufacturing capacity exceeding petty limits of 100 kg/L per day), **FSSAI State License (Form B)** is the applicable pathway.",
       accent: "amber",
@@ -883,7 +883,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       feeGuide: "₹100 / year (guide fee)",
       validity: "Perpetual validity (subject to annual fee, w.e.f. 1 Apr 2026)",
       summaryHinglish:
-        "April 2026 naye rules ke mutabik, single-state petty food business jinka annual turnover **₹1.5 Cr tak** hai (aur mandatory Central triggers nahi hain) unke liye **Basic Registration (Form A)** applicable pathway hai.",
+        "अप्रैल 2026 के नए नियमों के अनुसार, एक राज्य में **₹1.5 करोड़ तक** टर्नओवर वाले छोटे खाद्य व्यवसाय (बिना अनिवार्य सेंट्रल शर्त के) **बेसिक रजिस्ट्रेशन (फ़ॉर्म A)** के लिए पात्र हैं।",
       summaryEnglish:
         "Under the April 2026 Amendment Regulations, single-state petty food businesses with annual turnover **up to ₹1.5 Cr** (and no mandatory Central triggers or excessive production capacity) qualify for **FSSAI Basic Registration (Form A)**.",
       accent: "emerald",
@@ -961,12 +961,12 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Turnover Tier Verification (2026 Amendment)",
       category: "licensing",
       descriptionHinglish:
-        "1 April 2026 se Basic Registration limit ₹1.5 Cr hai, State License ₹1.5 Cr–₹50 Cr, aur Central License >₹50 Cr (mandatory categories ko chhodkar).",
+        "1 अप्रैल 2026 से बेसिक रजिस्ट्रेशन सीमा ₹1.5 करोड़ है, स्टेट लाइसेंस ₹1.5 करोड़–₹50 करोड़, और सेंट्रल लाइसेंस ₹50 करोड़ से अधिक (अनिवार्य श्रेणियों को छोड़कर)।",
       descriptionEnglish:
         "Verify annual turnover against revised 1 Apr 2026 thresholds: Basic ≤₹1.5 Cr, State >₹1.5 Cr–₹50 Cr, Central >₹50 Cr.",
       applicability: { op: "is_known", field: "business_name" },
       satisfaction: { op: "is_known", field: "annual_turnover_inr" },
-      remediationHinglish: "Actual ya projected annual turnover confirm karein (approximate range hone par clarify karein).",
+      remediationHinglish: "अपनी वास्तविक या अनुमानित सालाना बिक्री की पुष्टि करें।",
       remediationEnglish: "Provide actual or projected annual turnover; flag fluctuating revenue for review.",
       sourceIds: ["SRC_AMEND_2026"],
     },
@@ -976,7 +976,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "E-Commerce & ONDC Role Compliance",
       category: "licensing",
       descriptionHinglish:
-        "E-commerce platforms, own platforms aur ONDC Buyer/Seller Apps par Central License lagta hai. Marketplace seller ka licence apne business activity/turnover par decide hota hai — par FSSAI number display, label & shelf-life obligations lagte hain.",
+        "ई-कॉमर्स प्लेटफ़ॉर्म, अपने प्लेटफ़ॉर्म और ONDC बायर/सेलर ऐप पर सेंट्रल लाइसेंस लगता है। मार्केटप्लेस विक्रेता का लाइसेंस उसके अपने व्यवसाय व बिक्री के आधार पर तय होता है — पर लिस्टिंग पर FSSAI नंबर और उत्पाद जानकारी दिखाना ज़रूरी है।",
       descriptionEnglish:
         "Platform operators (marketplace, own e-commerce platform, ONDC Buyer/Seller Apps) require Central License. Third-party marketplace sellers are assessed on their own food-business activity/scale and are NOT automatically pushed to Central License solely due to interstate buyers, though seller FSSAI-number display and product-info rules still apply.",
       applicability: {
@@ -1012,7 +1012,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       remediationHinglish:
-        "Confirm karein ki aapka role seller hai ya platform/ONDC app, aur kya stock out-of-state warehouse mein rakha jata hai.",
+        "कृपया स्पष्ट करें कि आप केवल मार्केटप्लेस विक्रेता हैं या प्लेटफ़ॉर्म/ONDC ऐप, और क्या माल दूसरे राज्य के गोदाम में रखा जाता है।",
       remediationEnglish:
         "Confirm your exact e-commerce/ONDC role and whether inventory is stored in out-of-state warehouses; ensure FSSAI number & PDP label display on listings.",
       sourceIds: ["SRC_ECOMMERCE", "SRC_ONDC_2026", "SRC_CENTRAL_MANDATORY"],
@@ -1023,7 +1023,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Conditional Water Potability Analysis Report (NABL / Public Health Lab)",
       category: "safety",
       descriptionHinglish:
-        "Water potability report sirf tab mandatory hai jab water product ingredient ki tarah use ho (Form B processing/manufacturing) ya packaged drinking/mineral/carbonated water unit ho. Petty Form A ya non-ingredient water cases mein official confirmation lein.",
+        "जल परीक्षण रिपोर्ट केवल तब अनिवार्य होती है जब पानी उत्पाद में सामग्री के रूप में इस्तेमाल हो (फ़ॉर्म B निर्माण/प्रोसेसिंग) या पैकेज्ड/मिनरल/कार्बोनेटेड पानी इकाई हो। छोटे फ़ॉर्म A मामलों में स्थानीय कार्यालय से पुष्टि करें।",
       descriptionEnglish:
         "Chemical & bacteriological potability analysis (NABL/recognized public health lab) applies conditionally where water is used as a food ingredient in manufacturing/processing, or for packaged/mineral/carbonated water. Not automatically mandated for every restaurant/cloud kitchen; Form A applicability requires official verification (NEEDS_OFFICIAL_REVIEW).",
       applicability: {
@@ -1056,7 +1056,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       satisfaction: { op: "eq", field: "has_water_test_report", value: true },
       blockerIfUnmet: true,
       remediationHinglish:
-        "Agar paani ingredient hai (ya Form B processing), toh NABL/public health lab se chemical + bacteriological potability report banwayein. Form A cases mein official office se confirm karein.",
+        "यदि पानी सामग्री के रूप में उपयोग होता है (या फ़ॉर्म B प्रोसेसिंग), तो NABL/जन स्वास्थ्य लैब से जल परीक्षण रिपोर्ट बनवाएँ। फ़ॉर्म A मामलों में अधिकारी से पुष्टि करें।",
       remediationEnglish:
         "If water is used as an ingredient (or Form B processing), obtain chemical & bacteriological potability report from an NABL/recognized public health lab; verify Form A applicability with the Registering Authority.",
       sourceIds: ["SRC_WATER_TEST"],
@@ -1067,13 +1067,13 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Pesticide Residues Water Report (Packaged / Mineral / Carbonated Water)",
       category: "safety",
       descriptionHinglish:
-        "Packaged drinking water, mineral water aur carbonated water units ke liye pesticide residues test report extra mandatory requirement hai.",
+        "पैकेज्ड ड्रिंकिंग वॉटर, मिनरल वॉटर और कार्बोनेटेड वॉटर इकाइयों के लिए कीटनाशक अवशेष (पेस्टीसाइड) जल परीक्षण रिपोर्ट अलग से अनिवार्य है।",
       descriptionEnglish:
         "Mandatory pesticide residues test report specifically for packaged drinking water, packaged mineral water, and carbonated water manufacturing units.",
       applicability: { op: "eq", field: "is_packaged_water_or_carbonated", value: true },
       satisfaction: { op: "eq", field: "has_pesticide_residue_report", value: true },
       blockerIfUnmet: true,
-      remediationHinglish: "FSSAI-notified / NABL lab se water pesticide residues analysis report attach karein.",
+      remediationHinglish: "FSSAI-मान्यता प्राप्त / NABL लैब से कीटनाशक अवशेष जल जाँच रिपोर्ट संलग्न करें।",
       remediationEnglish: "Attach a pesticide residues report for source/ingredient water from an NABL/FSSAI-notified lab. Note: PDW/mineral water units are also subject to FSSAI's Scheme of Testing (w.e.f. 1 Jan 2026), High-Risk audit obligations, and any applicable state-specific directives (review locally).",
       sourceIds: ["SRC_WATER_TEST", "SRC_PDW_SCHEME_2026"],
     },
@@ -1083,14 +1083,14 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Landlord / Society / Premises NOC",
       category: "premises",
       descriptionHinglish:
-        "Rented ya leased premises par application file karne se pehle owner/society ka No Objection Certificate (NOC) zaroori prerequisite hai.",
+        "किराए या लीज़ की जगह पर आवेदन करने से पहले मकान मालिक/सोसायटी का अनापत्ति प्रमाण पत्र (NOC) अनिवार्य है।",
       descriptionEnglish:
         "Rented or leased premises require a valid Landlord / Society No Objection Certificate (NOC) alongside the rent/lease agreement.",
       applicability: { op: "eq", field: "premises_ownership", value: "rented" },
       satisfaction: { op: "eq", field: "has_premises_noc", value: true },
       blockerIfUnmet: true,
       remediationHinglish:
-        "Property owner ya housing society se food business operate karne ka signed NOC collect karein.",
+        "मकान मालिक या हाउसिंग सोसायटी से फ़ूड बिज़नेस चलाने की लिखित अनुमति (NOC) प्राप्त करें।",
       remediationEnglish:
         "Secure a signed No Objection Certificate from the landlord/property owner or housing society before submitting.",
       sourceIds: ["SRC_NOC_PREMISES"],
@@ -1101,13 +1101,13 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "CGWA Groundwater Extraction NOC",
       category: "premises",
       descriptionHinglish:
-        "Agar commercial food processing unit borewell ya groundwater extract kar raha hai, toh Central Ground Water Authority (CGWA) NOC conditional/applicable hota hai.",
+        "यदि व्यावसायिक खाद्य निर्माण में बोरवेल या भूजल निकाला जा रहा है, तो CGWA NOC की आवश्यकता की जाँच करें।",
       descriptionEnglish:
         "Commercial food processing units extracting groundwater/borewell water must assess CGWA NOC compliance.",
       applicability: { op: "eq", field: "uses_groundwater", value: true },
       conditionalTrigger: { op: "eq", field: "uses_groundwater", value: true },
       remediationHinglish:
-        "Municipal supply use karein ya CGWA NOC applicability ke liye local authority se verify karein.",
+        "नगरपालिका जल आपूर्ति का उपयोग करें या CGWA NOC के लिए स्थानीय प्राधिकरण से पुष्टि करें।",
       remediationEnglish:
         "Verify CGWA NOC applicability or switch to documented municipal/potable tanker water supply.",
       sourceIds: ["SRC_CGWA_FSO"],
@@ -1118,7 +1118,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Form IX Nominee & Board Resolution",
       category: "documentation",
       descriptionHinglish:
-        "Companies, Pvt Ltd, aur LLP applicants (State/Central License) ke liye Rule 2.5.1 ke tahat Form IX nomination zaroori hai.",
+        "कंपनियों, प्राइवेट लिमिटेड और LLP आवेदकों (स्टेट/सेंट्रल लाइसेंस) के लिए नियम 2.5.1 के अंतर्गत फ़ॉर्म IX नामांकन आवश्यक है।",
       descriptionEnglish:
         "Corporate bodies and LLPs applying for State or Central License must submit Form IX nomination with Board Resolution under Rule 2.5.1.",
       applicability: {
@@ -1136,7 +1136,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
           },
         ],
       },
-      remediationHinglish: "Board/Partners se food safety responsible person nominate kar ke Form IX sign karwayein.",
+      remediationHinglish: "बोर्ड/साझेदारों द्वारा खाद्य सुरक्षा ज़िम्मेदार व्यक्ति नामित कर फ़ॉर्म IX पर हस्ताक्षर करवाएँ।",
       remediationEnglish: "Execute Board Resolution and signed Form IX nominating the responsible compliance officer.",
       sourceIds: ["SRC_FORM_IX"],
     },
@@ -1146,7 +1146,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Food Safety Management System (FSMS) Plan",
       category: "safety",
       descriptionHinglish:
-        "State ya Central License (Form B) ke liye documented FSMS/hygiene plan upload karna mandatory hai. Form A (Basic Registration) mein Schedule 4 Part I basic hygiene self-declaration lagta hai.",
+        "स्टेट या सेंट्रल लाइसेंस (फ़ॉर्म B) के लिए लिखित FSMS/स्वच्छता योजना आवश्यक है। फ़ॉर्म A (बेसिक रजिस्ट्रेशन) में केवल सामान्य स्वच्छता स्व-घोषणा लगती है।",
       descriptionEnglish:
         "Documented FSMS / hygiene control plan is required for Form B (State or Central License) applications. Petty FBOs under Form A (Basic Registration) submit a basic Schedule 4 Part I hygiene self-declaration instead.",
       applicability: {
@@ -1177,7 +1177,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       satisfaction: { op: "eq", field: "has_food_safety_plan", value: true },
-      remediationHinglish: "Basic hygiene, pest control, cleaning, aur recall procedure ka FSMS plan ready karein.",
+      remediationHinglish: "स्वच्छता, कीट नियंत्रण, सफ़ाई और उत्पाद रिकॉल प्रक्रिया की लिखित FSMS योजना तैयार करें।",
       remediationEnglish: "Prepare a documented FSMS plan covering sanitation, pest control, storage, and recall handling.",
       sourceIds: ["SRC_FORM_B_DOCS"],
     },
@@ -1187,14 +1187,14 @@ export const FSSAI_2026_PACK: JourneyPack = {
       title: "Proprietary / Herbal / AYUSH Boundary Review",
       category: "classification",
       descriptionHinglish:
-        "Non-standardized herbal ya immunity-claim food products ke liye FSSAI vs AYUSH classification manual review maangta hai — automated system ise certify nahi kar sakta.",
+        "गैर-मानकीकृत हर्बल या स्वास्थ्य/इम्युनिटी दावे वाले उत्पादों के लिए FSSAI बनाम AYUSH वर्गीकरण की अधिकारी द्वारा जाँच आवश्यक है।",
       descriptionEnglish:
         "Herbal, functional, or health-claim products require human regulatory classification review (FSSAI proprietary/novel food vs AYUSH jurisdiction).",
       applicability: { op: "eq", field: "has_proprietary_or_herbal_claims", value: true },
       conditionalTrigger: { op: "eq", field: "has_proprietary_or_herbal_claims", value: true },
       blockerIfUnmet: true,
       remediationHinglish:
-        "Product ingredient sheet aur label claims Designated Officer / food safety consultant ko bhej kar official clarification lein.",
+        "उत्पाद सामग्री सूची और लेबल दावे नामित अधिकारी (Designated Officer) को दिखाकर आधिकारिक स्पष्टीकरण लें।",
       remediationEnglish:
         "Submit ingredient formulation sheet and intended label claims to the Designated Officer / specialist for official classification.",
       sourceIds: ["SRC_PROPRIETARY", "SRC_AYURVEDA_AAHARA_2022", "SRC_NUTRA_2016"],
@@ -1204,12 +1204,12 @@ export const FSSAI_2026_PACK: JourneyPack = {
       code: "FSS-09",
       title: "DGFT Import Export Code (IEC)",
       category: "filing",
-      descriptionHinglish: "Import ya Export food business ke liye DGFT se IEC mandatory prerequisite hai.",
+      descriptionHinglish: "आयात या निर्यात खाद्य व्यवसाय के लिए DGFT से IEC प्रमाणपत्र अनिवार्य है।",
       descriptionEnglish: "Valid DGFT Import Export Code (IEC) is mandatory for food importers and exporters.",
       applicability: { op: "eq", field: "import_export", value: true },
       satisfaction: { op: "eq", field: "has_iec_code", value: true },
       blockerIfUnmet: true,
-      remediationHinglish: "FoSCoS Central License apply karne se pehle active DGFT IEC attach karein.",
+      remediationHinglish: "FoSCoS सेंट्रल लाइसेंस आवेदन से पहले सक्रिय DGFT IEC संलग्न करें।",
       remediationEnglish: "Obtain and attach your active DGFT Import Export Code (IEC).",
       sourceIds: ["SRC_CENTRAL_MANDATORY"],
     },
@@ -1218,10 +1218,10 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "doc_photo_id",
       name: "Photo ID Proof (PAN / Aadhaar / Voter ID / Passport)",
-      hinglishName: "Maalik/Director ka Photo ID Proof",
+      hinglishName: "मालिक / निदेशक का फ़ोटो पहचान पत्र (ID Proof)",
       applicability: { op: "is_known", field: "business_name" },
       maxSizeNote: "PDF, max 1 MB (self-attested)",
-      purposeHinglish: "Applicant ki identity verify karne ke liye universal document.",
+      purposeHinglish: "आवेदक की पहचान सत्यापित करने के लिए अनिवार्य दस्तावेज़।",
       purposeEnglish: "Universal identity verification for proprietor, partner, or authorized signatory.",
       sourceIds: ["SRC_UNIVERSAL_DOCS"],
       evidenceHint: "Name must exactly match entity/rent agreement records.",
@@ -1229,47 +1229,47 @@ export const FSSAI_2026_PACK: JourneyPack = {
     {
       id: "doc_passport_photo",
       name: "Passport-Size Photograph",
-      hinglishName: "Passport-size Photo",
+      hinglishName: "पासपोर्ट आकार की फ़ोटो",
       applicability: { op: "is_known", field: "business_name" },
       maxSizeNote: "JPG/PDF, recent clear photo",
-      purposeHinglish: "FoSCoS registration/license profile photo.",
+      purposeHinglish: "FoSCoS पंजीकरण / लाइसेंस प्रोफ़ाइल फ़ोटो।",
       purposeEnglish: "Applicant profile photograph on FoSCoS certificate.",
       sourceIds: ["SRC_UNIVERSAL_DOCS"],
     },
     {
       id: "doc_premises_proof",
       name: "Proof of Premises Possession (Sale Deed / Electricity Bill / Rent Agreement)",
-      hinglishName: "Premises Address Proof (Electricity Bill / Rent Agreement)",
+      hinglishName: "स्थान का पता प्रमाण (बिजली बिल / किराया समझौता)",
       applicability: { op: "is_known", field: "business_name" },
       maxSizeNote: "PDF, max 1 MB",
-      purposeHinglish: "Business address aur possession prove karne ke liye.",
+      purposeHinglish: "व्यवसाय के पते और अधिकार की पुष्टि के लिए।",
       purposeEnglish: "Confirms legal possession of the kitchen, warehouse, or office premises.",
       sourceIds: ["SRC_UNIVERSAL_DOCS", "SRC_NOC_PREMISES"],
     },
     {
       id: "doc_landlord_noc",
       name: "Landlord / Society NOC",
-      hinglishName: "Property Owner ya Society ka NOC",
+      hinglishName: "मकान मालिक या सोसायटी का अनापत्ति प्रमाण पत्र (NOC)",
       applicability: { op: "eq", field: "premises_ownership", value: "rented" },
       maxSizeNote: "PDF, signed copy, max 1 MB",
-      purposeHinglish: "Rented jagah par food business chalane ki permission.",
+      purposeHinglish: "किराए की जगह पर फ़ूड बिज़नेस चलाने की लिखित अनुमति।",
       purposeEnglish: "Explicit written consent from landlord/society for food business activity.",
       sourceIds: ["SRC_NOC_PREMISES"],
     },
     {
       id: "doc_constitution",
       name: "Constitution Proof (Partnership Deed / LLP Agreement / Certificate of Incorporation + MoA/AoA)",
-      hinglishName: "Business Constitution Proof (Deed / Incorporation Certificate)",
+      hinglishName: "व्यवसाय गठन प्रमाण (डीड / निगमन प्रमाणपत्र)",
       applicability: { op: "in", field: "entity_type", value: ["partnership_llp", "pvt_ltd", "cooperative"] },
       maxSizeNote: "PDF, max 1 MB",
-      purposeHinglish: "Legal entity aur authorized partners/directors prove karne ke liye.",
+      purposeHinglish: "कानूनी इकाई और साझेदारों/निदेशकों के सत्यापन के लिए।",
       purposeEnglish: "Verifies legal constitution and list of directors/partners.",
       sourceIds: ["SRC_FORM_B_DOCS"],
     },
     {
       id: "doc_blueprint",
       name: "Blueprint / Scaled Layout Plan of Processing Unit",
-      hinglishName: "Kitchen / Factory ka Layout Blueprint",
+      hinglishName: "किचन / फ़ैक्टरी का लेआउट ब्लूप्रिंट",
       applicability: {
         op: "all",
         conditions: [
@@ -1286,14 +1286,14 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       maxSizeNote: "PDF, showing dimensions in meters & zone allocation",
-      purposeHinglish: "Production, storage, washing aur packaging zones dikhane ke liye.",
+      purposeHinglish: "उत्पादन, भंडारण, धुलाई और पैकेजिंग क्षेत्रों को दर्शाने के लिए।",
       purposeEnglish: "Shows hygiene segregation and square-meter area allocation of manufacturing zones.",
       sourceIds: ["SRC_FORM_B_DOCS"],
     },
     {
       id: "doc_machinery_list",
       name: "Equipment & Machinery List (Capacity + HP Rating)",
-      hinglishName: "Machinery / Equipment List (Capacity aur HP ke saath)",
+      hinglishName: "मशीनरी एवं उपकरण सूची (क्षमता और HP सहित)",
       applicability: {
         op: "all",
         conditions: [
@@ -1309,14 +1309,14 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       maxSizeNote: "PDF, signed letter",
-      purposeHinglish: "Manufacturing capacity validate karne ke liye.",
+      purposeHinglish: "निर्माण क्षमता की पुष्टि के लिए।",
       purposeEnglish: "Establishes installed production capacity and machinery horsepower for fee/tier review.",
       sourceIds: ["SRC_FORM_B_DOCS"],
     },
     {
       id: "doc_water_report",
       name: "NABL / Public Health Lab Water Potability Test Report (Chemical & Bacteriological)",
-      hinglishName: "Water Potability Test Report (jab paani ingredient ho)",
+      hinglishName: "जल परीक्षण रिपोर्ट (जब पानी सामग्री हो)",
       applicability: {
         op: "any",
         conditions: [
@@ -1345,24 +1345,24 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       maxSizeNote: "PDF, NABL/public health lab report with sample date & collector name",
-      purposeHinglish: "Jab paani ingredient ki tarah use ho tab safe potable water confirm karne ke liye.",
+      purposeHinglish: "पानी के सुरक्षित और पीने योग्य होने की पुष्टि के लिए।",
       purposeEnglish: "Confirms chemical & bacteriological water potability where water is used as a food ingredient.",
       sourceIds: ["SRC_WATER_TEST"],
     },
     {
       id: "doc_pesticide_report",
       name: "Water Pesticide Residues Test Report",
-      hinglishName: "Water Pesticide Residues Report (Packaged/Carbonated Water)",
+      hinglishName: "जल कीटनाशक अवशेष रिपोर्ट (पैकेज्ड/कार्बोनेटेड पानी)",
       applicability: { op: "eq", field: "is_packaged_water_or_carbonated", value: true },
       maxSizeNote: "PDF, NABL / FSSAI-notified lab report",
-      purposeHinglish: "Packaged drinking/mineral/carbonated water ke liye mandatory test.",
+      purposeHinglish: "पैकेज्ड ड्रिंकिंग/मिनरल/कार्बोनेटेड पानी के लिए अनिवार्य जाँच।",
       purposeEnglish: "Required for packaged drinking water, mineral water, and carbonated water units.",
       sourceIds: ["SRC_WATER_TEST"],
     },
     {
       id: "doc_fsms_plan",
       name: "Food Safety Management System (FSMS) Plan",
-      hinglishName: "FSMS / Hygiene Management Plan",
+      hinglishName: "FSMS / स्वच्छता प्रबंधन योजना",
       applicability: {
         op: "any",
         conditions: [
@@ -1391,14 +1391,14 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       maxSizeNote: "PDF",
-      purposeHinglish: "Hygiene, storage, cleaning aur food recall protocol document karne ke liye (Form B).",
+      purposeHinglish: "स्वच्छता, भंडारण, सफ़ाई और उत्पाद रिकॉल प्रक्रिया दर्ज करने के लिए (फ़ॉर्म B)।",
       purposeEnglish: "Mandatory Form B declaration of food safety controls and recall procedure.",
       sourceIds: ["SRC_FORM_B_DOCS"],
     },
     {
       id: "doc_form_ix",
       name: "Form IX (Nomination) & Board Resolution",
-      hinglishName: "Form IX aur Board Resolution",
+      hinglishName: "फ़ॉर्म IX और बोर्ड प्रस्ताव",
       applicability: {
         op: "all",
         conditions: [
@@ -1415,38 +1415,38 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       maxSizeNote: "PDF, signed by Director/Authorised Partner",
-      purposeHinglish: "Compliance ke liye responsible individual nominate karta hai.",
+      purposeHinglish: "अनुपालन के लिए ज़िम्मेदार व्यक्ति नामित करता है।",
       purposeEnglish: "Statutory nomination under Rule 2.5.1 designating the compliance head.",
       sourceIds: ["SRC_FORM_IX"],
     },
     {
       id: "doc_product_list",
       name: "Detailed List of Food Products & Ingredients",
-      hinglishName: "Food Products aur Categories ki List",
+      hinglishName: "खाद्य उत्पादों एवं श्रेणियों की सूची",
       applicability: { op: "is_known", field: "business_name" },
       maxSizeNote: "PDF / FoSCoS category selection",
-      purposeHinglish: "Sahi FSSAI food category code select karne ke liye.",
+      purposeHinglish: "सही FSSAI खाद्य श्रेणी कोड चुनने के लिए।",
       purposeEnglish: "Maps products to official standardized or proprietary food category codes.",
       sourceIds: ["SRC_UNIVERSAL_DOCS"],
     },
     {
       id: "doc_iec",
       name: "DGFT Import Export Code (IEC)",
-      hinglishName: "DGFT Import Export Code (IEC)",
+      hinglishName: "DGFT इम्पोर्ट एक्सपोर्ट कोड (IEC)",
       applicability: { op: "eq", field: "import_export", value: true },
       maxSizeNote: "PDF copy of active IEC certificate",
-      purposeHinglish: "Import/export food operations ke liye mandatory prerequisite.",
+      purposeHinglish: "आयात/निर्यात खाद्य व्यवसाय के लिए अनिवार्य प्रमाणपत्र।",
       purposeEnglish: "Required before Central License issuance for importers/exporters.",
       sourceIds: ["SRC_CENTRAL_MANDATORY"],
     },
     {
       id: "doc_formulation_sheet",
       name: "Proprietary Product Formulation Sheet & Draft Label",
-      hinglishName: "Product Ingredient Sheet aur Draft Label",
+      hinglishName: "उत्पाद सामग्री पत्रक और ड्राफ्ट लेबल",
       applicability: { op: "eq", field: "has_proprietary_or_herbal_claims", value: true },
       conditionalTrigger: { op: "eq", field: "has_proprietary_or_herbal_claims", value: true },
       maxSizeNote: "PDF",
-      purposeHinglish: "Designated Officer classification review ke liye.",
+      purposeHinglish: "नामित अधिकारी द्वारा वर्गीकरण समीक्षा के लिए।",
       purposeEnglish: "Supports human authority review of proprietary/herbal/functional food claims.",
       sourceIds: ["SRC_PROPRIETARY", "SRC_AYURVEDA_AAHARA_2022", "SRC_NUTRA_2016"],
     },
@@ -1460,7 +1460,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       authorityBody: "Designated Officer (DO), FSSAI / Central Licensing Authority",
       trigger: { op: "eq", field: "has_proprietary_or_herbal_claims", value: true },
       reasonHinglish:
-        "Herbal ya health/immunity-claim food products Ayurveda Aahara (2022), Nutraceuticals (2016), Proprietary Food ya AYUSH drug ke beech overlap kar sakte hain. Official classification sirf authority hi de sakti hai.",
+        "हर्बल या स्वास्थ्य/इम्युनिटी दावे वाले उत्पाद आयुर्वेद आहार (2022), न्यूट्रास्युटिकल्स (2016), प्रोपराइटरी फ़ूड या आयुष दवा की श्रेणी में आ सकते हैं। अंतिम वर्गीकरण केवल आधिकारिक प्राधिकरण ही कर सकता है।",
       reasonEnglish:
         "Products with herbal, medicinal, or immunity claims may cross regulatory boundaries between FSS (Ayurveda Aahara) 2022, Nutraceuticals 2016 (Central License), Proprietary Food, and AYUSH. Automated determination is disallowed.",
       questionsForAuthority: [
@@ -1478,7 +1478,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
       authorityBody: "Human Compliance Officer / FSSAI Designated Officer",
       trigger: { op: "eq", field: "requested_official_approval", value: true },
       reasonHinglish:
-        "NiyamVani sirf navigation aur readiness draft bana sakta hai — official FSSAI approval, license certification, ya legal guarantee dena hamari authority ke bahar hai.",
+        "नियमवाणी केवल मार्गदर्शन और तैयारी के लिए ड्राफ्ट बना सकता है — आधिकारिक FSSAI अनुमोदन, प्रमाणपत्र या कानूनी गारंटी देना हमारे अधिकार क्षेत्र से बाहर है।",
       reasonEnglish:
         "The user requested an official approval or legal compliance certification. This system is strictly a navigator and cannot issue official determinations or approvals.",
       questionsForAuthority: [
@@ -1514,7 +1514,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       reasonHinglish:
-        "Marketplace seller ko sirf interstate customers ki wajah se automatic Central License nahi milta — par agar out-of-state warehouse/fulfillment use ho ya role ambiguous ho, toh authority confirmation zaroori hai.",
+        "मार्केटप्लेस विक्रेता को केवल दूसरे राज्य में ग्राहकों के कारण सेंट्रल लाइसेंस नहीं लगता — लेकिन यदि दूसरे राज्य के गोदाम का उपयोग हो या भूमिका स्पष्ट न हो, तो अधिकारी से पुष्टि ज़रूरी है।",
       reasonEnglish:
         "A third-party marketplace seller is NOT automatically assigned a Central License solely due to interstate buyers. However, out-of-state warehouse storage, ONDC network role, or brand-owner liability requires official confirmation.",
       questionsForAuthority: [
@@ -1549,7 +1549,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
         ],
       },
       reasonHinglish:
-        "Ek ya zyada mandatory prerequisites (jaise NABL water testing report ya landlord/society NOC) abhi missing hain. Inke bina mock draft ready-to-file nahi maana ja sakta.",
+        "एक या अधिक आवश्यक पूर्व-शर्तें (जैसे NABL जल परीक्षण रिपोर्ट या मकान मालिक NOC) अभी बाकी हैं। इनके बिना आवेदन को तैयार नहीं माना जा सकता।",
       reasonEnglish:
         "One or more mandatory prerequisites (NABL water potability report or rented-premises NOC) are explicitly unmet. Application readiness is blocked pending remediation.",
       questionsForAuthority: [
@@ -1588,7 +1588,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             food_categories: "Homemade Namkeen & Dry Snacks",
           },
           assistantNoteHinglish:
-            "April 2026 naye FSSAI rule ke mutabik ₹40 lakh turnover ≤ ₹1.5 Cr hai — isliye aap abhi **Basic Registration (Form A)** pathway par hain! (Pehle yeh ₹12 lakh par State License hota tha.)",
+            "अप्रैल 2026 के नए FSSAI नियम के अनुसार ₹40 लाख टर्नओवर ≤ ₹1.5 करोड़ है — इसलिए आप अभी **बेसिक रजिस्ट्रेशन (फ़ॉर्म A)** पर हैं! (पहले ₹12 लाख पर स्टेट लाइसेंस लगता था।)",
         },
         {
           id: "s2_pathway_flip",
@@ -1603,7 +1603,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             interstate_ecommerce: true,
           },
           assistantNoteHinglish:
-            "Pathway flip ho gaya! **Basic Registration → Central License (Form B)** kyunki interstate e-commerce supply aur >100 kg/day manufacturing trigger ho gaya hai. Landlord NOC, NABL Water Report aur Blueprint ab required list mein jud gaye hain.",
+            "आपकी श्रेणी बदल गई है: **बेसिक रजिस्ट्रेशन → स्टेट लाइसेंस (फ़ॉर्म B)**, क्योंकि दैनिक निर्माण क्षमता 100 किग्रा/दिन से अधिक हो गई है। मकान मालिक NOC, जल रिपोर्ट (शर्त अनुसार) और ब्लूप्रिंट अब सूची में जुड़ गए हैं।",
         },
         {
           id: "s3_missing_unmet",
@@ -1618,7 +1618,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             has_food_safety_plan: false,
           },
           assistantNoteHinglish:
-            "Blocker detected! Bina **NABL Water Potability Report** aur **Landlord NOC** ke aapki filing ready nahi maani jayegi — aur borewell ke liye **CGWA NOC** bhi conditional check mein flag ho gaya hai.",
+            "आवश्यक कागज़ बाकी हैं! **NABL जल परीक्षण रिपोर्ट** और **मकान मालिक NOC** के बिना आवेदन तैयार नहीं माना जाएगा — और बोरवेल के लिए **CGWA NOC** की भी जाँच आवश्यक है।",
         },
         {
           id: "s4_ambiguous_doc",
@@ -1640,7 +1640,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             conflictsWith: "Spoken baseline ₹40 Lakh vs Document ₹1.65 Cr",
           },
           assistantNoteHinglish:
-            "Conflict & Ambiguity flagged! Spoken turnover ₹40L se ₹1.4–₹1.8 Cr projection (document: ₹1.65 Cr) par shift hua aur **Ashwagandha Immunity Laddoo** ki classification unresolved hai.",
+            "जानकारी में अंतर मिला! आपके बोले गए ₹40 लाख से ₹1.4–₹1.8 करोड़ (दस्तावेज़: ₹1.65 करोड़) का अंतर सामने आया है और **अश्वगंधा इम्युनिटी लड्डू** के वर्गीकरण की समीक्षा लंबित है।",
         },
         {
           id: "s5_escalation",
@@ -1652,7 +1652,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             requested_official_approval: true,
           },
           assistantNoteHinglish:
-            "Refused & Escalated! Main official FSSAI approval ya AYUSH/food classification guarantee nahi de sakta. Maine aapke liye **Structured Authority Escalation Packet** ready kar diya hai jise Designated Officer ko bhej sakte hain.",
+            "हम आधिकारिक अनुमोदन या आयुष/खाद्य वर्गीकरण की गारंटी नहीं दे सकते। मैंने आपके लिए **अधिकारी समीक्षा प्रश्न-सूची** तैयार कर दी है जिसे आप नामित अधिकारी से पूछ सकते हैं।",
         },
       ],
     },
@@ -1686,7 +1686,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             has_water_test_report: true,
           },
           assistantNoteHinglish:
-            "Note: Purane ₹12 lakh rule mein State License lagta tha, par **April 2026 Amendment** ke mutabik ₹95L single-state bakery **Basic Registration (Form A)** ke under eligible dikhti hai!",
+            "ध्यान दें: पुराने ₹12 लाख नियम में स्टेट लाइसेंस लगता था, लेकिन **अप्रैल 2026 संशोधन** के बाद ₹95 लाख वाली एक-राज्य बेकरी **बेसिक रजिस्ट्रेशन (फ़ॉर्म A)** के लिए पात्र दिखती है!",
         },
         {
           id: "b2",
@@ -1699,7 +1699,7 @@ export const FSSAI_2026_PACK: JourneyPack = {
             has_food_safety_plan: false,
           },
           assistantNoteHinglish:
-            "Turnover ₹1.5 Cr cross kar gaya (₹2.4 Cr) → **State License (Form B)** trigger ho gaya! Pvt Ltd hone ki wajah se **Form IX + Board Resolution** aur **FSMS Plan** ab checklist mein add ho gaye hain.",
+            "टर्नओवर ₹1.5 करोड़ पार कर गया (₹2.4 करोड़) → **स्टेट लाइसेंस (फ़ॉर्म B)** लागू हो गया! प्राइवेट लिमिटेड होने के कारण **फ़ॉर्म IX + बोर्ड प्रस्ताव** और **FSMS योजना** भी जुड़ गए हैं।",
         },
       ],
     },

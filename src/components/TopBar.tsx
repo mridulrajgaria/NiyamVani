@@ -4,13 +4,13 @@ import { Download, Menu, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { NavSection } from "./AppSidebar";
 import { cn } from "@/lib/utils";
 
-const SECTION_TITLES: Record<NavSection, string> = {
-  overview: "Overview",
-  business: "Business Details",
-  requirements: "Requirements",
-  documents: "Your Papers",
-  application: "Application Preview",
-  help: "Help Desk",
+const SECTION_TITLES: Record<NavSection, { en: string; hi: string }> = {
+  overview: { en: "Overview", hi: "अवलोकन" },
+  business: { en: "Business Details", hi: "व्यवसाय विवरण" },
+  requirements: { en: "Requirements", hi: "आवश्यकताएँ" },
+  documents: { en: "Your Papers", hi: "आपके कागज़" },
+  application: { en: "Application Preview", hi: "आवेदन पूर्वावलोकन" },
+  help: { en: "Help Desk", hi: "सहायता डेस्क" },
 };
 
 interface TopBarProps {
@@ -65,7 +65,9 @@ export function TopBar({
 
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="shrink-0 font-medium text-[#29352E]">
-            {SECTION_TITLES[activeSection]}
+            {lang === "english"
+              ? SECTION_TITLES[activeSection].en
+              : SECTION_TITLES[activeSection].hi}
           </span>
           <span className="hidden truncate text-[12px] text-[#76817A] xl:inline">
             · {businessName}
@@ -80,12 +82,16 @@ export function TopBar({
           className="relative ml-1 hidden shrink-0 items-center gap-1.5 border-l border-[#E4DFD3] pl-3 text-[12px] text-[#5C6860] transition hover:text-[#214B3B] lg:inline-flex"
         >
           <span className="font-medium text-[#214B3B]">
-            {pathwayLabel ?? "A few details left"}
+            {pathwayLabel ?? (lang === "english" ? "A few details left" : "कुछ विवरण बाकी")}
           </span>
           {pathwayLabel && (
             <>
               <span className="text-[#CFC9BA]">·</span>
-              <span className="tabular-nums">{readinessScore}% ready</span>
+              <span className="tabular-nums">
+                {lang === "english"
+                  ? `${readinessScore}% ready`
+                  : `${readinessScore}% तैयार`}
+              </span>
             </>
           )}
           {hasAlert && (
@@ -113,7 +119,7 @@ export function TopBar({
                   : "text-[#76817A] hover:text-[#29352E]"
               )}
             >
-              {option === "hinglish" ? "Hinglish" : "English"}
+              {option === "hinglish" ? "हिंदी" : "English"}
             </button>
           ))}
         </div>

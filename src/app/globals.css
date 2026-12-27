@@ -56,6 +56,24 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* English mode: pure Geist + Newsreader */
+html[data-lang="en"] body {
+  font-family: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
+}
+html[data-lang="en"] .font-serif {
+  font-family: var(--font-newsreader), "Newsreader", Georgia, ui-serif, serif;
+}
+
+/* Hindi (Devanagari) mode: Noto Sans/Serif Devanagari with Latin fallback for ₹, numbers & FSSAI/Form codes */
+html[data-lang="hi"] body {
+  font-family: var(--font-devanagari-sans), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.62;
+}
+html[data-lang="hi"] .font-serif {
+  font-family: var(--font-devanagari-serif), var(--font-newsreader), Georgia, serif;
+  line-height: 1.32;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

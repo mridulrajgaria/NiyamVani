@@ -51,10 +51,10 @@ interface IntakeViewProps {
   geminiConfigured: boolean;
 }
 
-const MODE_LABEL: Record<string, { label: string; cls: string }> = {
-  gemini: { label: "Live advisor", cls: "text-[#214B3B]" },
-  local_fallback: { label: "Quick helper", cls: "text-[#6D4908]" },
-  scripted_demo: { label: "Example", cls: "text-[#3D5F75]" },
+const MODE_LABEL: Record<string, { labelEn: string; labelHi: string; cls: string }> = {
+  gemini: { labelEn: "Live advisor", labelHi: "लाइव सहायक", cls: "text-[#214B3B]" },
+  local_fallback: { labelEn: "Quick helper", labelHi: "ऑफ़लाइन सहायक", cls: "text-[#6D4908]" },
+  scripted_demo: { labelEn: "Example", labelHi: "उदाहरण", cls: "text-[#3D5F75]" },
 };
 
 function friendlySourceLabel(title: string, fallbackId: string): string {
@@ -458,7 +458,11 @@ export function IntakeView({
                         ? "Heads up"
                         : "NiyamVani advisor"}
                     </span>
-                    {modeInfo && <span className={cn("font-normal", modeInfo.cls)}>· {modeInfo.label}</span>}
+                    {modeInfo && (
+                      <span className={cn("font-normal", modeInfo.cls)}>
+                        · {lang === "hinglish" ? modeInfo.labelHi : modeInfo.labelEn}
+                      </span>
+                    )}
                   </div>
 
                   {m.role === "assistant" && (
@@ -567,7 +571,9 @@ export function IntakeView({
           {nextQuestion && (
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#E8C77D] bg-[#FDF3DD] px-3 py-1.5">
               <p className="min-w-0 flex-1 text-[12px] font-medium leading-snug text-[#29352E]">
-                <span className="mr-1 font-semibold text-[#6D4908]">Next:</span>
+                <span className="mr-1 font-semibold text-[#6D4908]">
+                  {lang === "hinglish" ? "अगला सवाल:" : "Next:"}
+                </span>
                 {lang === "hinglish"
                   ? nextQuestion.questionHinglish
                   : nextQuestion.questionEnglish}
@@ -581,7 +587,7 @@ export function IntakeView({
                     onClick={() => onSendText(`${nextQuestion.label}: Yes`, "text")}
                     className="rounded-[6px] bg-[#214B3B] px-3 py-1 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
                   >
-                    Yes
+                    {lang === "hinglish" ? "हाँ" : "Yes"}
                   </button>
                   <button
                     type="button"
@@ -589,7 +595,7 @@ export function IntakeView({
                     onClick={() => onSendText(`${nextQuestion.label}: No`, "text")}
                     className="rounded-[6px] border border-[#CFC8B8] bg-[#FFFFFF] px-3 py-1 text-[12px] font-medium text-[#29352E] hover:bg-[#F6F3EB]"
                   >
-                    No
+                    {lang === "hinglish" ? "नहीं" : "No"}
                   </button>
                 </div>
               )}
@@ -604,7 +610,9 @@ export function IntakeView({
                       onClick={() => onSendText(`${nextQuestion.label}: ${opt.label}`, "text")}
                       className="rounded-[6px] border border-[#D8B970] bg-[#FFFFFF] px-2.5 py-0.5 text-[11.5px] text-[#29352E] hover:border-[#214B3B]"
                     >
-                      {opt.label.split("/")[0].trim()}
+                      {lang === "hinglish"
+                        ? opt.hinglishLabel.split("/")[0].trim()
+                        : opt.label.split("/")[0].trim()}
                     </button>
                   ))}
                 </div>
@@ -648,7 +656,7 @@ export function IntakeView({
               onChange={(e) => setInput(e.target.value)}
               placeholder={
                 lang === "hinglish"
-                  ? "Apne business ke baare mein batayein…"
+                  ? "अपने व्यवसाय के बारे में बताएँ…"
                   : "Tell us about your food business…"
               }
               className="h-9 min-w-0 flex-1 bg-transparent px-1.5 text-[14px] text-[#29352E] placeholder:text-[#6E7872] focus:outline-none"
@@ -711,7 +719,9 @@ export function IntakeView({
           </form>
 
           <p className="mt-1.5 text-center text-[11px] text-[#6E7872]">
-            Helpful guidance only — official licences are issued by the government authority.
+            {lang === "hinglish"
+              ? "यह केवल मार्गदर्शन है — आधिकारिक लाइसेंस केवल सरकारी प्राधिकरण द्वारा जारी किया जाता है।"
+              : "Helpful guidance only — official licences are issued by the government authority."}
           </p>
         </div>
       </div>
