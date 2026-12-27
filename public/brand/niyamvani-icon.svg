@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="NiyamVani app icon">
+  <rect width="48" height="48" rx="11" fill="#214B3B"/>
+  <g transform="translate(6,6) scale(0.75)">
+    <polygon points="6,38 6,10 11.2,10 11.2,38" fill="#F6F3EB"/>
+    <polygon points="6,10 11.6,10 26.8,38 21.2,38" fill="#F6F3EB"/>
+    <polygon points="21.2,10 26.4,10 26.4,24.8 21.2,15.2" fill="#F6F3EB"/>
+    <polygon points="21.2,38 26.8,38 42,10 36.4,10" fill="#F6F3EB"/>
+    <polygon points="29.4,10 33.4,10 31.4,13.7" fill="#C87958"/>
+  </g>
+</svg>

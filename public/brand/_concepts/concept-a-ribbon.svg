@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!-- Concept A: Continuous Ribbon NV — single shared-diagonal path with clean flat caps -->
+  <path d="M8 38V11L24 37V19" stroke="#214B3B" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M24 37L39 11" stroke="#C87958" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>

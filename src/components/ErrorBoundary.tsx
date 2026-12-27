@@ -27,19 +27,19 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#F4F6F6] p-6">
-          <div className="max-w-md rounded-xl border border-[#FECACA] bg-white p-6 text-center shadow-sm">
-            <AlertCircle className="mx-auto h-8 w-8 text-[#B91C1C]" />
-            <h2 className="mt-3 font-serif text-[18px] font-semibold text-[#11181C]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F6F3EB] p-6">
+          <div className="max-w-md rounded-[14px] border border-[#E8E4D9] bg-[#FFFEFA] p-6 text-center">
+            <AlertCircle className="mx-auto h-8 w-8 text-[#B54D44]" />
+            <h2 className="mt-3 font-serif text-[20px] font-medium text-[#29352E]">
               Something went wrong
             </h2>
-            <p className="mt-1.5 text-[13px] text-[#526063]">
+            <p className="mt-1.5 text-[13px] text-[#68746B]">
               {this.state.message}
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#0F3D3E] px-4 py-2 text-[12.5px] font-medium text-white hover:bg-[#165253]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-[10px] bg-[#214B3B] px-4 py-2 text-[12.5px] font-medium text-[#FFFEFA] hover:bg-[#193D31]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reload page

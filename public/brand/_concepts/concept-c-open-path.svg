@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!-- Concept C: Open Path NV (Filled Geometric Monogram) — N stem + open diagonal corridor + V upward guidance -->
+  <!-- Left upright of N -->
+  <polygon points="7,39 7,9 12.2,9 12.2,39" fill="#214B3B"/>
+  <!-- Diagonal of N (stops short to form an open pathway) -->
+  <polygon points="7,9 12.6,9 25.5,33.5 22.8,39" fill="#214B3B"/>
+  <!-- Right stem of N -> seamlessly transitions as an open architectural gate -->
+  <polygon points="20.4,9 25.6,9 25.6,23.2 20.4,13.6" fill="#214B3B"/>
+  <!-- V right guiding stroke rising cleanly from the shared apex in Deep Forest, accented inner wedge in Terracotta -->
+  <polygon points="22.8,39 28.4,39 41,9 35.6,9" fill="#214B3B"/>
+  <!-- Terracotta horizon accent bar marking the forward open path -->
+  <rect x="28.2" y="9" width="3.8" height="3.8" fill="#C87958"/>
+</svg>

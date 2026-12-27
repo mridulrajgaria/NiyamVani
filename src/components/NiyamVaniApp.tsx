@@ -38,6 +38,7 @@ import { formatFactValue, makeId } from "@/lib/utils";
 import { AppSidebar, type NavSection } from "./AppSidebar";
 import { TopBar } from "./TopBar";
 import { CaseSummaryRail } from "./CaseSummaryRail";
+import { OverviewView } from "./OverviewView";
 import { IntakeView } from "./IntakeView";
 import {
   AuditFactsView,
@@ -49,6 +50,7 @@ import {
 import { SourceDrawer } from "./SourceDrawer";
 import { EvalModal } from "./EvalModal";
 import { DraftAndEscalationModal } from "./DraftAndEscalationModal";
+import { cn } from "@/lib/utils";
 
 const EMPTY_TELEMETRY: TelemetryStats = {
   totalTurns: 0,
@@ -86,7 +88,8 @@ export function NiyamVaniApp() {
     [packs, activePackId]
   );
 
-  const [section, setSection] = useState<NavSection>("intake");
+  const [section, setSection] = useState<NavSection>("overview");
+  const [helpTab, setHelpTab] = useState<"advisor" | "escalations">("advisor");
   const [lang, setLang] = useState<"hinglish" | "english">("hinglish");
   const [ttsEnabled, setTtsEnabled] = useState(false);
   const [geminiConfigured, setGeminiConfigured] = useState(false);
@@ -106,6 +109,8 @@ export function NiyamVaniApp() {
 
   const [activeSource, setActiveSource] = useState<SourceClause | null>(null);
   const [evalOpen, setEvalOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [summaryDrawerOpen, setSummaryDrawerOpen] = useState(false);
   const [exportModal, setExportModal] = useState<{
     open: boolean;
     tab: "pack" | "draft" | "escalation";
@@ -200,7 +205,8 @@ export function NiyamVaniApp() {
       setFallbackNotice(null);
       setCompletedStepIds(new Set());
       setMessages([buildWelcomeMessage(p)]);
-      setSection("intake");
+      setSection("overview");
+      setHelpTab("advisor");
       setTelemetry(EMPTY_TELEMETRY);
     },
     [activePack]
@@ -999,7 +1005,7 @@ export function NiyamVaniApp() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F4F6F6]">
+    <div className="flex h-dvh overflow-hidden bg-[#F6F3EB]">
       <AppSidebar
         packs={packs}
         activePack={activePack}
@@ -1011,114 +1017,200 @@ export function NiyamVaniApp() {
           activeRules: evaluation.counts.applicable + evaluation.counts.conditional,
           docsUploaded: evaluation.counts.docsUploaded,
           docsRequired: evaluation.counts.docsRequired,
-          auditCount: auditLog.length,
           conflicts: conflicts.filter((c) => !c.resolved).length + evaluation.lowConfidenceFacts.length,
           escalations: evaluation.counts.escalationsTriggered,
         }}
         geminiConfigured={geminiConfigured}
         onOpenEval={() => setEvalOpen(true)}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+        lang={lang}
+        onChangeLang={setLang}
+        ttsEnabled={ttsEnabled}
+        onToggleTts={() => setTtsEnabled((t) => !t)}
+        onReset={() => resetSession()}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <TopBar
           businessName={businessName}
           activeSection={section}
-          onSelectSection={setSection}
           pathwayLabel={evaluation.determinedPathway?.shortLabel ?? null}
+          readinessScore={evaluation.readinessScore}
+          hasAlert={
+            evaluation.counts.escalationsTriggered > 0 ||
+            evaluation.lowConfidenceFacts.length > 0 ||
+            conflicts.some((c) => !c.resolved)
+          }
           lang={lang}
           onChangeLang={setLang}
           ttsEnabled={ttsEnabled}
           onToggleTts={() => setTtsEnabled((t) => !t)}
           onExportPack={() => setExportModal({ open: true, tab: "pack" })}
           onReset={() => resetSession()}
+          onOpenMobileNav={() => setMobileNavOpen(true)}
+          onOpenSummary={() => setSummaryDrawerOpen(true)}
         />
 
-        <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1">
-            {section === "intake" && (
-              <IntakeView
-                pack={activePack}
-                lang={lang}
-                messages={messages}
-                nextQuestion={evaluation.nextQuestion}
-                lastDiff={lastDiff}
-                lastProfileUpdate={lastProfileUpdate}
-                onDismissProfileUpdate={() => setLastProfileUpdate(null)}
-                busy={busy}
-                fallbackNotice={fallbackNotice}
-                onDismissFallback={() => setFallbackNotice(null)}
-                demoMode={demoMode}
-                onChangeDemoMode={setDemoMode}
-                onSendText={(t, ch) => handleSendTurn({ text: t, channel: ch ?? "text" })}
-                onSendAudio={handleSendAudio}
-                onUploadDoc={handleUploadDoc}
-                onRunScenarioStep={handleRunScenarioStep}
-                completedStepIds={completedStepIds}
-                onOpenSource={openSource}
-                onSpeak={speakText}
-                geminiConfigured={geminiConfigured}
-              />
-            )}
-            {section === "matrix" && (
-              <ComplianceMatrixView
-                lang={lang}
-                evaluation={evaluation}
-                onOpenSource={openSource}
-              />
-            )}
-            {section === "documents" && (
-              <DocumentVaultView
-                pack={activePack}
-                lang={lang}
-                evaluation={evaluation}
-                uploadedDocs={uploadedDocs}
-                onToggleMockDoc={handleToggleMockDoc}
-                onUpdateDocType={handleUpdateDocType}
-                onUploadFile={handleUploadDoc}
-                onOpenSource={openSource}
-              />
-            )}
-            {section === "draft" && (
-              <MockDraftView
-                pack={activePack}
-                facts={facts}
-                evaluation={evaluation}
-                onDownloadJson={handleDownloadJson}
-                onPrint={() => window.print()}
-              />
-            )}
-            {section === "audit" && (
-              <AuditFactsView
-                pack={activePack}
-                facts={facts}
-                conflicts={conflicts}
-                auditLog={auditLog}
-                onUpdateFact={handleUpdateFact}
-                onConfirmFact={handleConfirmFact}
-                onResolveConflict={handleResolveConflict}
-                onRequestClarification={handleRequestClarification}
-              />
-            )}
-            {section === "escalations" && (
-              <EscalationsView
-                lang={lang}
-                evaluation={evaluation}
-                onOpenSource={openSource}
-              />
-            )}
-          </main>
-
-          <CaseSummaryRail
-            pack={activePack}
-            facts={facts}
-            evaluation={evaluation}
-            lastDiff={lastDiff}
-            onOpenSource={openSource}
-            onNavigate={setSection}
-            onOpenExport={(tab) => setExportModal({ open: true, tab })}
-          />
-        </div>
+        <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
+          {section === "overview" && (
+            <OverviewView
+              pack={activePack}
+              lang={lang}
+              facts={facts}
+              conflicts={conflicts}
+              evaluation={evaluation}
+              lastDiff={lastDiff}
+              onNavigate={setSection}
+              onOpenHelpDesk={() => {
+                setHelpTab("advisor");
+                setSection("help");
+              }}
+              onSendQuickPrompt={(t) => {
+                setHelpTab("advisor");
+                setSection("help");
+                void handleSendTurn({ text: t, channel: "text" });
+              }}
+              onUpdateFact={handleUpdateFact}
+              onRunScenarioStep={(scenario, step) => {
+                setHelpTab("advisor");
+                setSection("help");
+                void handleRunScenarioStep(scenario, step);
+              }}
+              onOpenSource={openSource}
+              onOpenExport={(tab) => setExportModal({ open: true, tab })}
+            />
+          )}
+          {section === "business" && (
+            <AuditFactsView
+              pack={activePack}
+              facts={facts}
+              conflicts={conflicts}
+              auditLog={auditLog}
+              onUpdateFact={handleUpdateFact}
+              onConfirmFact={handleConfirmFact}
+              onResolveConflict={handleResolveConflict}
+              onRequestClarification={handleRequestClarification}
+            />
+          )}
+          {section === "requirements" && (
+            <ComplianceMatrixView
+              pack={activePack}
+              lang={lang}
+              evaluation={evaluation}
+              onOpenSource={openSource}
+            />
+          )}
+          {section === "documents" && (
+            <DocumentVaultView
+              pack={activePack}
+              lang={lang}
+              evaluation={evaluation}
+              uploadedDocs={uploadedDocs}
+              onToggleMockDoc={handleToggleMockDoc}
+              onUpdateDocType={handleUpdateDocType}
+              onUploadFile={handleUploadDoc}
+              onOpenSource={openSource}
+            />
+          )}
+          {section === "application" && (
+            <MockDraftView
+              pack={activePack}
+              facts={facts}
+              evaluation={evaluation}
+              onDownloadJson={handleDownloadJson}
+              onPrint={() => window.print()}
+            />
+          )}
+          {section === "help" && (
+            <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#F6F3EB]">
+              <div className="shrink-0 border-b border-[#E2DDD0] bg-[#FFFFFF] px-4 sm:px-6 lg:px-10">
+                <div className="mx-auto flex max-w-3xl items-center gap-6 text-[13px]">
+                  <button
+                    type="button"
+                    onClick={() => setHelpTab("advisor")}
+                    className={cn(
+                      "-mb-px border-b-2 py-2.5 transition",
+                      helpTab === "advisor"
+                        ? "border-[#214B3B] font-semibold text-[#214B3B]"
+                        : "border-transparent text-[#6E7872] hover:text-[#29352E]"
+                    )}
+                  >
+                    Help Desk
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHelpTab("escalations")}
+                    className={cn(
+                      "-mb-px inline-flex items-center gap-1.5 border-b-2 py-2.5 transition",
+                      helpTab === "escalations"
+                        ? "border-[#214B3B] font-semibold text-[#214B3B]"
+                        : "border-transparent text-[#6E7872] hover:text-[#29352E]"
+                    )}
+                  >
+                    <span>Needs Official Help</span>
+                    {evaluation.counts.escalationsTriggered > 0 && (
+                      <span className="text-[11.5px] font-semibold tabular-nums text-[#843B21]">
+                        {evaluation.counts.escalationsTriggered}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-hidden">
+                {helpTab === "advisor" ? (
+                  <IntakeView
+                    pack={activePack}
+                    lang={lang}
+                    messages={messages}
+                    nextQuestion={evaluation.nextQuestion}
+                    lastDiff={lastDiff}
+                    lastProfileUpdate={lastProfileUpdate}
+                    onDismissProfileUpdate={() => setLastProfileUpdate(null)}
+                    busy={busy}
+                    fallbackNotice={fallbackNotice}
+                    onDismissFallback={() => setFallbackNotice(null)}
+                    demoMode={demoMode}
+                    onChangeDemoMode={setDemoMode}
+                    onSendText={(t, ch) => handleSendTurn({ text: t, channel: ch ?? "text" })}
+                    onSendAudio={handleSendAudio}
+                    onUploadDoc={handleUploadDoc}
+                    onRunScenarioStep={handleRunScenarioStep}
+                    completedStepIds={completedStepIds}
+                    onOpenSource={openSource}
+                    onSpeak={speakText}
+                    geminiConfigured={geminiConfigured}
+                  />
+                ) : (
+                  <EscalationsView
+                    pack={activePack}
+                    lang={lang}
+                    evaluation={evaluation}
+                    onOpenSource={openSource}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+        </main>
       </div>
+
+      <CaseSummaryRail
+        pack={activePack}
+        facts={facts}
+        evaluation={evaluation}
+        lastDiff={lastDiff}
+        onOpenSource={openSource}
+        onNavigate={(sec) => {
+          setSection(sec);
+          if (sec === "help" && evaluation.counts.escalationsTriggered > 0) {
+            setHelpTab("escalations");
+          }
+        }}
+        onOpenExport={(tab) => setExportModal({ open: true, tab })}
+        drawerOpen={summaryDrawerOpen}
+        onCloseDrawer={() => setSummaryDrawerOpen(false)}
+      />
 
       <SourceDrawer source={activeSource} onClose={() => setActiveSource(null)} />
       <EvalModal open={evalOpen} onClose={() => setEvalOpen(false)} telemetry={telemetry} />

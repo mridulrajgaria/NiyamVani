@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
-import { DM_Sans, JetBrains_Mono, Lora } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
-const dmSans = DM_Sans({
+const geistSans = Geist({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-dm-sans",
+  variable: "--font-geist-sans",
   display: "swap",
 });
 
-const lora = Lora({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-lora",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "NiyamVani — Voice-First Regulatory Navigator for Indian MSMEs",
+  title: "NiyamVani — Rules, made clear.",
   description:
-    "EY Techathon 7.0 (PS3) — Regulatory navigation desk for Indian MSMEs with Hinglish voice intake, official clause grounding, and auditable readiness packs.",
+    "Clear, friendly food-business license guidance for Indian MSMEs. Understand requirements, prepare documents, and review official references before applying.",
+  icons: {
+    icon: "/brand/favicon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -37,9 +40,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${lora.variable} ${jetbrainsMono.variable}`}
+      className={`${geistSans.variable} ${newsreader.variable} ${geistMono.variable}`}
     >
-      <body className="font-sans antialiased overflow-x-hidden">{children}</body>
+      <body className="font-sans antialiased overflow-x-hidden bg-[#F6F3EB] text-[#29352E]">
+        {children}
+      </body>
     </html>
   );
 }

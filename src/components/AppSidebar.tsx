@@ -1,27 +1,30 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
-  AlertCircle,
   BarChart2,
-  ClipboardList,
+  Building2,
+  ClipboardCheck,
   FileText,
-  FolderCheck,
-  History,
-  MessageSquare,
-  Scale,
+  FolderOpen,
+  Home,
+  MessageSquareText,
+  RotateCcw,
   Upload,
+  Volume2,
+  VolumeX,
+  X,
 } from "lucide-react";
 import type { JourneyPack } from "@/types/pack";
 import { cn } from "@/lib/utils";
 
 export type NavSection =
-  | "intake"
-  | "matrix"
+  | "overview"
+  | "business"
+  | "requirements"
   | "documents"
-  | "draft"
-  | "audit"
-  | "escalations";
+  | "application"
+  | "help";
 
 interface AppSidebarProps {
   packs: JourneyPack[];
@@ -34,12 +37,18 @@ interface AppSidebarProps {
     activeRules: number;
     docsUploaded: number;
     docsRequired: number;
-    auditCount: number;
     conflicts: number;
     escalations: number;
   };
   geminiConfigured: boolean;
   onOpenEval: () => void;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+  lang?: "hinglish" | "english";
+  onChangeLang?: (lang: "hinglish" | "english") => void;
+  ttsEnabled?: boolean;
+  onToggleTts?: () => void;
+  onReset?: () => void;
 }
 
 export function AppSidebar({
@@ -52,74 +61,162 @@ export function AppSidebar({
   counts,
   geminiConfigured,
   onOpenEval,
+  mobileOpen = false,
+  onCloseMobile,
+  lang = "hinglish",
+  onChangeLang,
+  ttsEnabled = false,
+  onToggleTts,
+  onReset,
 }: AppSidebarProps) {
   const packInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen || !onCloseMobile) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseMobile();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileOpen, onCloseMobile]);
 
   const navItems: {
     id: NavSection;
     label: string;
-    icon: typeof MessageSquare;
+    icon: typeof Home;
     meta?: string;
-    tone?: "danger" | "neutral";
+    alert?: boolean;
   }[] = [
-    { id: "intake", label: "Help Desk", icon: MessageSquare },
+    { id: "overview", label: "Overview", icon: Home },
     {
-      id: "matrix",
-      label: "Rules & Requirements",
-      icon: ClipboardList,
-      meta: String(counts.activeRules),
+      id: "business",
+      label: "Business Details",
+      icon: Building2,
+      meta: counts.conflicts > 0 ? String(counts.conflicts) : undefined,
+      alert: counts.conflicts > 0,
+    },
+    {
+      id: "requirements",
+      label: "Requirements",
+      icon: ClipboardCheck,
+      meta: counts.activeRules > 0 ? String(counts.activeRules) : undefined,
     },
     {
       id: "documents",
-      label: "Documents",
-      icon: FolderCheck,
-      meta: `${counts.docsUploaded}/${counts.docsRequired}`,
+      label: "Your Papers",
+      icon: FolderOpen,
+      meta: counts.docsRequired > 0 ? `${counts.docsUploaded}/${counts.docsRequired}` : undefined,
     },
-    { id: "draft", label: "Practice Form", icon: FileText },
+    { id: "application", label: "Application Preview", icon: FileText },
     {
-      id: "audit",
-      label: "Business Details",
-      icon: History,
-      meta: counts.conflicts > 0 ? `${counts.conflicts}!` : String(counts.auditCount),
-      tone: counts.conflicts > 0 ? "danger" : "neutral",
-    },
-    {
-      id: "escalations",
-      label: "Needs Official Help",
-      icon: AlertCircle,
+      id: "help",
+      label: "Help Desk",
+      icon: MessageSquareText,
       meta: counts.escalations > 0 ? String(counts.escalations) : undefined,
-      tone: counts.escalations > 0 ? "danger" : "neutral",
+      alert: counts.escalations > 0,
     },
   ];
 
-  return (
-    <aside className="no-print hidden w-[240px] shrink-0 flex-col border-r border-[#DCE2E0] bg-[#F6F7F4] lg:flex">
-      {/* Brand */}
-      <div className="flex h-[56px] items-center gap-2.5 border-b border-[#E3E7E4] px-4">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0F3D3E] text-[#F2F7F6] shadow-[0_1px_2px_rgba(15,61,62,0.18)]">
-          <Scale className="h-3.5 w-3.5" />
-        </div>
-        <div className="leading-none">
-          <p className="font-serif text-[15px] font-semibold tracking-tight text-[#0F3D3E]">
-            NiyamVani
-          </p>
-          <p className="mt-0.5 text-[10px] tracking-wide text-[#687378]">
-            Business License Guide
-          </p>
-        </div>
+  const renderContent = (isDrawer: boolean) => (
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#FFFFFF]">
+      {/* Brand Lockup — Bold Custom NiyamVani Logo */}
+      <div className="flex h-[80px] shrink-0 items-center justify-between gap-2 border-b border-[#E2DDD0] bg-[#FFFFFF] px-4">
+        <button
+          type="button"
+          onClick={() => {
+            onSelectSection("overview");
+            if (isDrawer) onCloseMobile?.();
+          }}
+          className="flex min-w-0 flex-1 items-center text-left"
+          aria-label="NiyamVani — Rules, made clear."
+        >
+          <img
+            src="/brand/niyamvani-logo-custom.png"
+            alt="NiyamVani — Rules, made clear."
+            className="h-auto max-h-[54px] w-full max-w-[226px] object-contain object-left mix-blend-multiply"
+          />
+        </button>
+        {isDrawer && onCloseMobile && (
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation menu"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[#5B665F] hover:bg-[#F6F3EB] hover:text-[#29352E]"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
-      {/* Service Guide Switcher */}
-      <div className="border-b border-[#E6EAE7] px-3 py-3">
-        <p className="px-1.5 text-[10px] font-medium uppercase tracking-wider text-[#7A8589]">
-          Service Guide
-        </p>
-        <div className="mt-1.5">
+      {/* Primary Task Navigation */}
+      <nav
+        aria-label={isDrawer ? "Mobile navigation" : "Primary navigation"}
+        className="min-h-0 flex-1 overflow-y-auto px-3 py-4"
+      >
+        <div className="space-y-0.5">
+          {navItems.map((item) => {
+            const active = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onSelectSection(item.id);
+                  if (isDrawer) onCloseMobile?.();
+                }}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group relative flex min-h-[38px] w-full items-center justify-between rounded-[6px] px-3 py-2 text-[13.5px] transition",
+                  active
+                    ? "bg-[#DCE5D9]/80 font-semibold text-[#214B3B]"
+                    : "font-normal text-[#4A564E] hover:bg-[#E4DFD3]/45 hover:text-[#29352E]"
+                )}
+              >
+                <span className="flex items-center gap-2.5">
+                  <item.icon
+                    strokeWidth={1.6}
+                    className={cn(
+                      "h-4 w-4 shrink-0",
+                      active ? "text-[#214B3B]" : "text-[#76817A] group-hover:text-[#29352E]"
+                    )}
+                  />
+                  <span>{item.label}</span>
+                </span>
+                {item.meta && (
+                  <span
+                    className={cn(
+                      "text-[11.5px] font-medium tabular-nums",
+                      item.alert
+                        ? "text-[#B54D44]"
+                        : active
+                        ? "text-[#214B3B]"
+                        : "text-[#76817A]"
+                    )}
+                  >
+                    {item.meta}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Service Guide Switcher (calm, secondary) */}
+        <div className="mt-8 border-t border-[#E4DFD3] px-2 pt-5">
+          <label
+            htmlFor={isDrawer ? "mobile-guide-select" : "desktop-guide-select"}
+            className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#76817A]"
+          >
+            Guide
+          </label>
           <select
+            id={isDrawer ? "mobile-guide-select" : "desktop-guide-select"}
             value={activePack.id}
-            onChange={(e) => onSelectPack(e.target.value)}
-            className="w-full rounded-md border border-[#D8DFDC] bg-white px-2.5 py-1.5 text-[12px] font-medium text-[#11181C] transition hover:border-[#9EB0AC] focus:border-[#0F3D3E] focus:outline-none"
-            aria-label="Select service guide"
+            onChange={(e) => {
+              onSelectPack(e.target.value);
+              if (isDrawer) onCloseMobile?.();
+            }}
+            className="mt-1.5 h-8 w-full rounded-[6px] border border-[#CFC9BA] bg-[#FFFEFA] px-2 text-[12px] font-medium text-[#29352E] focus:border-[#214B3B]"
           >
             {packs.map((p) => (
               <option key={p.id} value={p.id}>
@@ -131,102 +228,142 @@ export function AppSidebar({
               </option>
             ))}
           </select>
-          <p className="mt-1.5 px-1 text-[10px] text-[#687378]">
-            Updated {activePack.effectiveDate}
+          <p className="mt-1.5 px-1 text-[11px] text-[#76817A]">
+            Effective {activePack.effectiveDate}
           </p>
         </div>
-      </div>
 
-      {/* Primary Nav */}
-      <nav className="flex-1 space-y-0.5 px-2.5 py-3">
-        <p className="px-2 pb-1 text-[10px] font-medium uppercase tracking-wider text-[#7A8589]">
-          Your Application
-        </p>
-        {navItems.map((item) => {
-          const active = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectSection(item.id)}
-              className={cn(
-                "flex w-full items-center justify-between rounded-md border px-2.5 py-1.5 text-[12.5px] font-medium transition",
-                active
-                  ? "border-[#D7E2DF] bg-white text-[#0F3D3E] shadow-[0_1px_2px_rgba(15,61,62,0.05)]"
-                  : "border-transparent text-[#4B585B] hover:bg-white/60 hover:text-[#11181C]"
-              )}
-            >
-              <span className="flex items-center gap-2">
-                <item.icon
+        {/* Mobile-only language toggle */}
+        {isDrawer && onChangeLang && (
+          <div className="mt-5 border-t border-[#E4DFD3] px-2 pt-4 md:hidden">
+            <p className="px-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#76817A]">
+              Language
+            </p>
+            <div className="mt-2 flex gap-4 px-1 text-[13px]">
+              {(["hinglish", "english"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => onChangeLang(option)}
                   className={cn(
-                    "h-3.5 w-3.5",
-                    active ? "text-[#0F3D3E]" : "text-[#7A8589]"
-                  )}
-                />
-                {item.label}
-              </span>
-              {item.meta && (
-                <span
-                  className={cn(
-                    "rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums",
-                    item.tone === "danger"
-                      ? "bg-[#FEF2F2] font-semibold text-[#991B1B]"
-                      : active
-                      ? "bg-[#EAF4F2] text-[#0F3D3E]"
-                      : "text-[#687378]"
+                    "pb-0.5 transition",
+                    lang === option
+                      ? "border-b border-[#214B3B] font-semibold text-[#214B3B]"
+                      : "text-[#5C6860]"
                   )}
                 >
-                  {item.meta}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  {option === "hinglish" ? "Hinglish" : "English"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </nav>
 
-      {/* Bottom utilities */}
-      <div className="space-y-1 border-t border-[#E3E7E4] p-2.5">
+      {/* Quiet Utilities */}
+      <div className="shrink-0 space-y-0.5 border-t border-[#E4DFD3] px-3 py-3 text-[12.5px]">
         <button
           type="button"
-          onClick={onOpenEval}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[#4B585B] transition hover:bg-white/70 hover:text-[#11181C]"
-        >
-          <BarChart2 className="h-3.5 w-3.5 text-[#7A8589]" />
-          Accuracy & Reports
-        </button>
-
-        <input
-          ref={packInputRef}
-          type="file"
-          accept=".json,application/json"
-          className="hidden"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) onUploadCustomPack(f);
-            e.target.value = "";
+          onClick={() => {
+            onOpenEval();
+            if (isDrawer) onCloseMobile?.();
           }}
-        />
-        <button
-          type="button"
-          onClick={() => packInputRef.current?.click()}
-          className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-[12px] font-medium text-[#4B585B] transition hover:bg-white/70 hover:text-[#11181C]"
+          className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E]"
         >
-          <Upload className="h-3.5 w-3.5 text-[#7A8589]" />
-          Load Another Guide
+          <BarChart2 strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
+          Quality & Reports
         </button>
 
-        <div className="mt-1 flex items-center justify-between rounded-md border border-[#E3E7E4] bg-white/80 px-2.5 py-2 text-[11px]">
-          <span className="flex items-center gap-1.5 text-[#3F4E50]">
-            <span
-              className={cn(
-                "h-1.5 w-1.5 rounded-full",
-                geminiConfigured ? "bg-[#0F766E]" : "bg-[#B45309]"
-              )}
-            />
-            {geminiConfigured ? "Voice & Docs Ready" : "Basic Offline Mode"}
-          </span>
+        {!isDrawer && (
+          <input
+            ref={packInputRef}
+            id="custom-guide-upload"
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onUploadCustomPack(f);
+              e.target.value = "";
+            }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            packInputRef.current?.click();
+            if (isDrawer) onCloseMobile?.();
+          }}
+          className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E]"
+        >
+          <Upload strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
+          Load another guide
+        </button>
+
+        {isDrawer && onToggleTts && (
+          <button
+            type="button"
+            onClick={onToggleTts}
+            className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E] sm:hidden"
+          >
+            {ttsEnabled ? (
+              <Volume2 strokeWidth={1.6} className="h-3.5 w-3.5 text-[#214B3B]" />
+            ) : (
+              <VolumeX strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
+            )}
+            {ttsEnabled ? "Spoken replies: ON" : "Spoken replies: OFF"}
+          </button>
+        )}
+
+        {isDrawer && onReset && (
+          <button
+            type="button"
+            onClick={() => {
+              onReset();
+              onCloseMobile?.();
+            }}
+            className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E] sm:hidden"
+          >
+            <RotateCcw strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
+            Start over
+          </button>
+        )}
+
+        <div className="flex items-center gap-2 px-3 pt-2 text-[11px] text-[#76817A]">
+          <span
+            className={cn(
+              "h-1.5 w-1.5 shrink-0 rounded-full",
+              geminiConfigured ? "bg-[#28734D]" : "bg-[#A66B24]"
+            )}
+          />
+          <span className="whitespace-nowrap">{geminiConfigured ? "Voice & doc reading ready" : "Offline mode"}</span>
         </div>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      <aside className="no-print hidden h-full w-[258px] shrink-0 overflow-hidden border-r border-[#E2DDD0] bg-[#FFFFFF] lg:flex">
+        {renderContent(false)}
+      </aside>
+
+      {mobileOpen && (
+        <div
+          className="no-print fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
+          <div
+            className="fixed inset-0 bg-[#29352E]/30 backdrop-blur-[1px]"
+            onClick={onCloseMobile}
+          />
+          <div className="relative z-10 flex h-full w-[min(280px,84vw)] border-r border-[#E4DFD3] bg-[#F6F3EB] shadow-xl">
+            {renderContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

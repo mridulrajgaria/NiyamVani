@@ -3,32 +3,64 @@
 import { useState } from "react";
 import {
   AlertCircle,
+  AlertTriangle,
+  ArrowUpRight,
   BookOpen,
   Check,
-  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Download,
-  FileWarning,
+  FileText,
   Printer,
-  Sparkles,
   Upload,
 } from "lucide-react";
 import type {
   AuditEvent,
   FactConflict,
   FactEntry,
+  FactFieldDef,
   FactValue,
   JourneyPack,
   PathwayEvaluation,
   RequirementStatus,
   UploadedDocRecord,
 } from "@/types/pack";
-import { cn, formatFactValue, PROVENANCE_HUMAN } from "@/lib/utils";
+import { AllClearMotif, DocumentSpecimen } from "./EditorialMotifs";
+import { cn, formatFactValue } from "@/lib/utils";
 
-const STATUS_META: Record<RequirementStatus, { label: string; dot: string; pill: string }> = {
-  applicable: { label: "Required", dot: "bg-[#0F766E]", pill: "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]" },
-  conditional: { label: "Depends on case", dot: "bg-[#B45309]", pill: "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]" },
-  unresolved: { label: "Needs check", dot: "bg-[#B91C1C]", pill: "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]" },
-  inapplicable: { label: "Not needed", dot: "bg-[#A1A1AA]", pill: "border-[#E4E4E7] bg-[#F4F4F5] text-[#52525B]" },
+const STATUS_META: Record<
+  RequirementStatus,
+  {
+    label: string;
+    glyph: string;
+    badgeCls: string;
+    containerCls: string;
+  }
+> = {
+  applicable: {
+    label: "Required",
+    glyph: "!",
+    badgeCls: "bg-[#214B3B] text-[#FFFFFF]",
+    containerCls: "border-[#E2DDD0] border-l-[5px] border-l-[#214B3B] bg-[#FFFFFF]",
+  },
+  conditional: {
+    label: "May apply",
+    glyph: "◔",
+    badgeCls: "bg-[#FDF3DD] text-[#6D4908] border border-[#E8C77D]",
+    containerCls: "border-[#E8C77D] border-l-[5px] border-l-[#E8B95F] bg-[#FDF3DD]/65",
+  },
+  unresolved: {
+    label: "Needs checking",
+    glyph: "?",
+    badgeCls: "bg-[#F9ECE5] text-[#843B21] border border-[#DFB39E]",
+    containerCls: "border-[#E3C1B0] border-l-[5px] border-l-[#C87958] bg-[#F9ECE5]/55",
+  },
+  inapplicable: {
+    label: "Not needed",
+    glyph: "—",
+    badgeCls: "bg-[#ECE8DD] text-[#5B665F]",
+    containerCls: "border-[#E2DDD0] border-l-[4px] border-l-[#CFC8B8] bg-[#F6F3EB]/70",
+  },
 };
 
 const SAMPLE_DOCS = [
@@ -36,28 +68,153 @@ const SAMPLE_DOCS = [
     src: "/images/sample-sales-projection.jpg",
     fileName: "SwadGhar_Sales_Projection_FY26.jpg",
     title: "FY26 Sales Projection Sheet",
-    caption: "Shows ₹1.65 Cr turnover — tests automatic amount reading & mismatch detection.",
+    caption: "Sample turnover sheet (₹1.65 Cr) — see how mismatches are caught safely.",
   },
   {
     src: "/images/sample-herbal-label.jpg",
     fileName: "SwadGhar_Herbal_Laddoo_Label.jpg",
-    title: "Ashwagandha Immunity Laddoo Label",
-    caption: "Tests reading a product photo and flagging health-claim review.",
+    title: "Ashwagandha Laddoo Label",
+    caption: "Sample food packet photo — see how health-claim checks appear.",
   },
 ];
 
-/* ---------------- 1. RULES & REQUIREMENTS ---------------- */
+const BUSINESS_FACT_GROUPS: {
+  id: string;
+  title: string;
+  description: string;
+  fieldIds: string[];
+}[] = [
+  {
+    id: "identity",
+    title: "Who you are",
+    description: "Your name, brand name, and registered business name stay separate so nothing is guessed.",
+    fieldIds: ["owner_name", "business_name", "legal_entity_name", "entity_type"],
+  },
+  {
+    id: "activity",
+    title: "What you make or sell",
+    description: "The type of food work you do and any special health or herbal claims.",
+    fieldIds: ["kind_of_business", "food_categories", "has_proprietary_or_herbal_claims"],
+  },
+  {
+    id: "location",
+    title: "Where you work",
+    description: "Your city, state, and whether your kitchen or shop is owned or rented.",
+    fieldIds: [
+      "city_name",
+      "state_name",
+      "premises_ownership",
+      "has_premises_noc",
+      "central_govt_premises",
+    ],
+  },
+  {
+    id: "financial",
+    title: "Sales, scale & water",
+    description: "Approximate yearly sales, daily output, water usage, and food safety plan.",
+    fieldIds: [
+      "annual_turnover_inr",
+      "daily_capacity_kg",
+      "water_used_as_ingredient",
+      "is_packaged_water_or_carbonated",
+      "uses_groundwater",
+      "has_water_test_report",
+      "has_pesticide_residue_report",
+      "has_food_safety_plan",
+    ],
+  },
+  {
+    id: "ecommerce",
+    title: "Selling online & across states",
+    description: "Whether you ship to other states, sell on apps, or import/export food.",
+    fieldIds: [
+      "multi_state_ops",
+      "interstate_ecommerce",
+      "ecommerce_role",
+      "import_export",
+      "has_iec_code",
+      "requested_official_approval",
+    ],
+  },
+];
+
+const VERIFICATION_LABEL: Record<string, { label: string; cls: string }> = {
+  USER_CONFIRMED: { label: "✓ Confirmed by you", cls: "bg-[#DCE5D9] text-[#214B3B]" },
+  DOCUMENT_SUPPORTED: { label: "From your document", cls: "bg-[#E6EEF2] text-[#35566B]" },
+  EXTRACTED: { label: "Noted from chat", cls: "bg-[#EDE9DE] text-[#5B665F]" },
+  NEEDS_CLARIFICATION: { label: "? Please confirm", cls: "bg-[#FDF3DD] text-[#6D4908] border border-[#E8C77D]" },
+  CONFLICTED: { label: "! Doesn’t match", cls: "bg-[#F9ECE5] text-[#843B21] border border-[#DFB39E]" },
+  UNVERIFIED: { label: "Needs check", cls: "bg-[#EDE9DE] text-[#5B665F]" },
+};
+
+const FRIENDLY_PROVENANCE: Record<string, string> = {
+  voice_turn: "From what you said",
+  text_turn: "From your message",
+  manual_edit: "You typed or confirmed this",
+  document_upload: "Read from your uploaded file",
+  scenario_step: "From the example story",
+  system_derived: "Worked out from your licence type",
+};
+
+function cleanCustomerCopy(text: string): string {
+  return text.replace(/\s*\(NEEDS_OFFICIAL_REVIEW\)/g, " — worth checking with your local office");
+}
+
+function formatReadableValue(
+  pack: JourneyPack,
+  fieldId: string,
+  val: FactValue
+): string {
+  const def = pack.factFields.find((f) => f.id === fieldId);
+  if (def?.type === "enum" && def.options && typeof val === "string") {
+    const opt = def.options.find((o) => o.value === val);
+    if (opt) return opt.label;
+  }
+  return formatFactValue(val, def?.unit);
+}
+
+function friendlySourceTitle(pack: JourneyPack, sid: string): string {
+  const src = pack.sources.find((s) => s.id === sid);
+  if (!src) return "Official rule";
+  const short = src.title.split("—")[0].replace(/^FSS\s*\([^)]+\)\s*/i, "FSS ").trim();
+  return short.length > 44 ? `${short.slice(0, 42).trim()}…` : short;
+}
+
+function guessDocSpecimen(docId: string, name: string): "id" | "noc" | "lab" | "plan" | "photo" | "default" {
+  const t = `${docId} ${name}`.toLowerCase();
+  if (t.includes("photo") && !t.includes("id")) return "photo";
+  if (t.includes("id") || t.includes("pan") || t.includes("aadhaar")) return "id";
+  if (t.includes("noc") || t.includes("landlord") || t.includes("premises") || t.includes("rent")) return "noc";
+  if (t.includes("water") || t.includes("lab") || t.includes("test") || t.includes("pesticide")) return "lab";
+  if (t.includes("blueprint") || t.includes("layout") || t.includes("plan") || t.includes("fsms")) return "plan";
+  return "default";
+}
+
+/* ---------------- 1. REQUIREMENTS ---------------- */
 export function ComplianceMatrixView({
+  pack,
   lang,
   evaluation,
   onOpenSource,
 }: {
+  pack: JourneyPack;
   lang: "hinglish" | "english";
   evaluation: PathwayEvaluation;
   onOpenSource: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | RequirementStatus | "blockers">("all");
-  const [expandedRuleId, setExpandedRuleId] = useState<string | null>(null);
+  const [openWhyIds, setOpenWhyIds] = useState<Set<string>>(new Set());
+  const [openTechIds, setOpenTechIds] = useState<Set<string>>(new Set());
+  const [showTierTrace, setShowTierTrace] = useState(false);
+
+  const toggleSet = (setter: React.Dispatch<React.SetStateAction<Set<string>>>, id: string) => {
+    setter((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const rows = evaluation.requirements.filter((r) => {
     if (filter === "all") return true;
@@ -65,326 +222,336 @@ export function ComplianceMatrixView({
     return r.status === filter;
   });
 
+  const filterOptions: {
+    id: "all" | RequirementStatus | "blockers";
+    label: string;
+    count: number;
+    activeCls: string;
+  }[] = [
+    { id: "all", label: "All", count: evaluation.requirements.length, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
+    { id: "applicable", label: "Required", count: evaluation.counts.applicable, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
+    { id: "conditional", label: "May apply", count: evaluation.counts.conditional, activeCls: "bg-[#E8B95F] text-[#29352E]" },
+    { id: "unresolved", label: "Needs checking", count: evaluation.counts.unresolved, activeCls: "bg-[#C87958] text-[#FFFFFF]" },
+    { id: "inapplicable", label: "Not needed", count: evaluation.counts.inapplicable, activeCls: "bg-[#5B665F] text-[#FFFFFF]" },
+    { id: "blockers", label: "Still missing", count: evaluation.blockers.length, activeCls: "bg-[#843B21] text-[#FFFFFF]" },
+  ];
+
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        {/* Visual Stages Banner */}
-        <div className="overflow-hidden rounded-2xl border border-[#DCE2DF] bg-[#FAF8F3]">
-          <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-12">
-            <div className="p-5 md:col-span-5">
-              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#0F766E]">
-                Business Size Guide (2026 Rules)
+    <div className="h-full min-w-0 overflow-x-hidden overflow-y-auto bg-[#F6F3EB] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto min-w-0 max-w-4xl space-y-6">
+        <header className="overflow-hidden rounded-[12px] border border-[#E2DDD0] bg-[#FFFFFF]">
+          <div className="grid grid-cols-1 items-center md:grid-cols-12">
+            <div className="space-y-1.5 p-5 sm:p-6 md:col-span-6">
+              <p className="text-[12px] font-semibold text-[#843B21]">
+                {evaluation.determinedPathway
+                  ? `For your ${evaluation.determinedPathway.label}`
+                  : "Based on what you’ve shared so far"}
               </p>
-              <h2 className="mt-1 font-serif text-[21px] font-semibold tracking-tight text-[#11181C]">
-                Rules & Requirements
-              </h2>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-[#526063]">
-                Home kitchens (up to ₹1.5 Cr), growing stores (₹1.5–₹50 Cr), and large or online cross-state brands each have their own checklist.
+              <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[32px]">
+                What your business needs
+              </h1>
+              <p className="text-[13.5px] leading-relaxed text-[#5B665F]">
+                Tap <strong className="font-medium text-[#29352E]">Why does this apply?</strong> on any item for a plain explanation and next step.
               </p>
             </div>
-            <div className="h-36 md:col-span-7 md:h-40">
+            <div className="h-36 bg-[#F6F3EB] md:col-span-6 md:h-full md:min-h-[168px]">
               <img
                 src="/images/business-stages-banner.jpg"
-                alt="Three progressive food business stages from home kitchen to storefront to warehouse"
+                alt="Three food business stages: home kitchen, growing storefront, and larger facility"
                 className="h-full w-full object-cover object-center"
               />
             </div>
           </div>
-        </div>
+        </header>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[12.5px] text-[#526063]">
-            Showing <strong className="text-[#11181C]">{rows.length}</strong> checks based on your business details.
-          </p>
-          <div className="flex flex-wrap gap-1 rounded-lg border border-[#E3E7E6] bg-white p-1">
-            {(
-              [
-                { id: "all", label: "All" },
-                { id: "applicable", label: "Required" },
-                { id: "conditional", label: "Depends on case" },
-                { id: "unresolved", label: "Needs check" },
-                { id: "inapplicable", label: "Not needed" },
-                { id: "blockers", label: "Missing step" },
-              ] as const
-            ).map((f) => (
+        {/* Differentiated Colour-Coded Status Filter Chips */}
+        <div className="flex flex-wrap gap-2">
+          {filterOptions.map((f) => {
+            const active = filter === f.id;
+            return (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setFilter(f.id)}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[11.5px] font-medium transition",
-                  filter === f.id
-                    ? "bg-[#0F3D3E] text-white"
-                    : "text-[#526063] hover:bg-[#F6F7F4] hover:text-[#11181C]"
+                  "inline-flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium whitespace-nowrap transition",
+                  active
+                    ? f.activeCls
+                    : "border border-[#D9D3C5] bg-[#FFFFFF] text-[#29352E] hover:border-[#214B3B]/40"
                 )}
               >
-                {f.label}
+                <span>{f.label}</span>
+                <span className={cn("tabular-nums text-[11.5px]", active ? "opacity-90" : "text-[#6E7872]")}>
+                  {f.count}
+                </span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto rounded-xl border border-[#E3E7E6] bg-white">
-          <table className="w-full min-w-[680px] border-collapse text-left text-[12.5px]">
-            <thead>
-              <tr className="border-b border-[#E3E7E6] bg-[#F8FAF9] text-[11px] font-medium uppercase tracking-wider text-[#687378]">
-                <th className="px-4 py-3">What is needed</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Ready?</th>
-                <th className="px-4 py-3">Official Rule</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F4F3]">
-              {rows.map((r) => {
-                const st = STATUS_META[r.status];
-                return (
-                  <tr key={r.def.id} className="align-top transition hover:bg-[#FAFCFB]">
-                    <td className="px-4 py-3.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#11181C]">{r.def.title}</span>
-                        {r.blocker && (
-                          <span className="rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#991B1B]">
-                            Missing step
-                          </span>
+        {/* Distinct Status-Tinted Requirement Rows */}
+        <div className="space-y-3">
+          {rows.length === 0 ? (
+            <div className="rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF] py-12 text-center text-[14px] text-[#5B665F]">
+              Nothing in this group right now.
+            </div>
+          ) : (
+            rows.map((r) => {
+              const st = STATUS_META[r.status];
+              const isWhyOpen = openWhyIds.has(r.def.id);
+              const isTechOpen = openTechIds.has(r.def.id);
+              const primarySourceId = r.def.sourceIds[0];
+
+              const statusHeadline =
+                r.status === "applicable" && r.compliance === "met"
+                  ? "✓ Ready"
+                  : r.status === "applicable" && r.compliance === "unmet"
+                  ? "! Still missing"
+                  : r.status === "conditional"
+                  ? "◔ May apply — let’s check one detail"
+                  : r.status === "unresolved"
+                  ? "? Needs checking"
+                  : r.status === "inapplicable"
+                  ? "— Not needed"
+                  : `${st.glyph} ${st.label}`;
+
+              const itemContainerCls =
+                r.status === "applicable" && r.compliance === "met"
+                  ? "border-[#AABBA8] border-l-[5px] border-l-[#214B3B] bg-[#DCE5D9]/55"
+                  : r.status === "applicable" && r.compliance === "unmet"
+                  ? "border-[#DFB39E] border-l-[5px] border-l-[#C87958] bg-[#FFFFFF]"
+                  : st.containerCls;
+
+              const itemBadgeCls =
+                r.status === "applicable" && r.compliance === "met"
+                  ? "bg-[#214B3B] text-[#FFFFFF]"
+                  : r.status === "applicable" && r.compliance === "unmet"
+                  ? "bg-[#F9ECE5] text-[#843B21] border border-[#DFB39E]"
+                  : st.badgeCls;
+
+              return (
+                <article
+                  key={r.def.id}
+                  className={cn("min-w-0 rounded-[9px] border px-4 py-4 sm:px-5", itemContainerCls)}
+                >
+                  <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded-[5px] px-2 py-0.5 text-[11.5px] font-semibold",
+                          itemBadgeCls
                         )}
-                      </div>
-                      <p className="mt-1 max-w-xl text-[12px] leading-relaxed text-[#4B585B]">
-                        {lang === "hinglish" ? r.def.descriptionHinglish : r.def.descriptionEnglish}
-                      </p>
-                      {(r.status === "applicable" || r.status === "conditional") && (
-                        <p className="mt-1.5 text-[11.5px] text-[#687378]">
-                          <span className="font-medium text-[#0F3D3E]">What to do:</span>{" "}
-                          {lang === "hinglish" ? r.def.remediationHinglish : r.def.remediationEnglish}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setExpandedRuleId((prev) => (prev === r.def.id ? null : r.def.id))}
-                        className="mt-2 text-[11px] font-medium text-[#0F3D3E] underline decoration-[#B8CECA] underline-offset-2"
                       >
-                        {expandedRuleId === r.def.id ? "Hide why this applies" : "Why this applies"}
-                      </button>
-                      {expandedRuleId === r.def.id && (
-                        <div className="mt-2 space-y-2 rounded-lg border border-[#E3E7E6] bg-[#FAFBFB] p-3 text-[11px] text-[#3F4E50]">
-                          <div>
-                            <p className="font-semibold text-[#11181C]">
-                              Rule {r.trace.ruleId} → {r.trace.outcome}
-                            </p>
-                            <p className="mt-0.5 text-[#526063]">{r.trace.reason}</p>
-                          </div>
+                        {statusHeadline}
+                      </span>
+                      <h2 className="mt-2 font-serif text-[19px] font-medium leading-snug text-[#29352E]">
+                        {r.def.title}
+                      </h2>
+                      <p className="mt-1 max-w-2xl text-[13.5px] leading-relaxed text-[#5B665F]">
+                        {cleanCustomerCopy(
+                          lang === "hinglish"
+                            ? r.def.descriptionHinglish
+                            : r.def.descriptionEnglish
+                        )}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleSet(setOpenWhyIds, r.def.id)}
+                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#214B3B] transition hover:border-[#214B3B]"
+                    >
+                      <span>{isWhyOpen ? "Hide details" : "Why does this apply?"}</span>
+                      {isWhyOpen ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Expandable Friendly Explanation */}
+                  {isWhyOpen && (
+                    <div className="animate-reveal mt-4 space-y-3 border-t border-[#E2DDD0] pt-4 text-[13.5px]">
+                      {(r.status === "applicable" || r.status === "conditional") && (
+                        <div className="rounded-[7px] bg-[#F6F3EB] px-3.5 py-2.5">
+                          <p className="text-[11.5px] font-semibold text-[#214B3B]">
+                            What you should do next
+                          </p>
+                          <p className="mt-0.5 leading-relaxed text-[#29352E]">
+                            {lang === "hinglish"
+                              ? r.def.remediationHinglish
+                              : r.def.remediationEnglish}
+                          </p>
+                        </div>
+                      )}
+
+                      {r.status === "unresolved" && (
+                        <div className="rounded-[7px] bg-[#FDF3DD] px-3.5 py-2.5 text-[#6D4908]">
+                          <p className="font-medium">
+                            {r.trace.unknownConditions.length > 0
+                              ? "We need one more answer from you before confirming whether this applies."
+                              : "This depends on a quick confirmation from your food safety office."}
+                          </p>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12.5px]">
+                        {primarySourceId ? (
+                          <button
+                            type="button"
+                            onClick={() => onOpenSource(primarySourceId)}
+                            className="inline-flex items-center gap-1.5 font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
+                          >
+                            <BookOpen strokeWidth={1.6} className="h-3.5 w-3.5 shrink-0" />
+                            <span>Source: {friendlySourceTitle(pack, primarySourceId)}</span>
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => toggleSet(setOpenTechIds, r.def.id)}
+                          className="text-[12px] text-[#6E7872] underline decoration-[#D5CFC0] underline-offset-4 hover:text-[#29352E]"
+                        >
+                          {isTechOpen ? "Hide technical rule check" : "For auditors: inspect rule check"}
+                        </button>
+                      </div>
+
+                      {/* Opt-in Technical Trace (never shown by default) */}
+                      {isTechOpen && (
+                        <div className="animate-reveal space-y-2.5 border-l-2 border-[#CFC8B8] bg-[#F6F3EB] px-4 py-3 text-[12px] text-[#29352E]">
+                          <p className="font-medium text-[#214B3B]">
+                            <span className="font-mono">{r.trace.ruleId}</span> → {r.trace.outcome}
+                          </p>
                           {r.trace.evaluatedFacts.length > 0 && (
-                            <div>
-                              <p className="font-semibold text-[#11181C]">Evaluated facts:</p>
-                              <div className="mt-1 flex flex-wrap gap-1">
-                                {r.trace.evaluatedFacts.map((ef) => (
-                                  <span
-                                    key={ef.fieldId}
-                                    className="rounded border border-[#DFE5E3] bg-white px-1.5 py-0.5 font-mono text-[10px]"
-                                  >
-                                    {ef.fieldId}: {ef.value === undefined ? "missing" : formatFactValue(ef.value)} ({ef.verificationStatus})
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                          {r.trace.phases && r.trace.phases.length > 0 ? (
-                            <div className="space-y-1.5">
-                              {r.trace.phases.map((ph) => {
-                                const phaseBadge =
-                                  ph.phase === "conditional_scope"
-                                    ? ph.result === true
-                                      ? "Further review required"
-                                      : ph.result === false
-                                      ? "Direct requirement"
-                                      : "Needs check"
-                                    : ph.result === true
-                                    ? "Met"
-                                    : ph.result === false
-                                    ? "Not met"
-                                    : "Unknown";
-                                const badgeCls =
-                                  ph.result === true
-                                    ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
-                                    : ph.result === false
-                                    ? ph.phase === "conditional_scope"
-                                      ? "bg-[#F4F4F5] text-[#52525B] border-[#E4E4E7]"
-                                      : "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                                    : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]";
-                                return (
-                                  <div
-                                    key={ph.phase}
-                                    className="rounded border border-[#E5EAE8] bg-white px-2.5 py-2"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-semibold text-[#11181C]">{ph.label}</span>
-                                      <span
-                                        className={cn(
-                                          "rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold",
-                                          badgeCls
-                                        )}
-                                      >
-                                        {phaseBadge}
-                                      </span>
-                                    </div>
-                                    {ph.satisfiedConditions.length > 0 && (
-                                      <p className="mt-1 text-[#065F46]">
-                                        <strong>Met:</strong> {ph.satisfiedConditions.join(" · ")}
-                                      </p>
-                                    )}
-                                    {ph.unsatisfiedConditions.length > 0 && (
-                                      <p className="mt-0.5 text-[#52525B]">
-                                        <strong>Not met:</strong> {ph.unsatisfiedConditions.join(" · ")}
-                                      </p>
-                                    )}
-                                    {ph.unknownConditions.length > 0 && (
-                                      <p className="mt-0.5 text-[#92400E]">
-                                        <strong>Unknown:</strong> {ph.unknownConditions.join(" · ")}
-                                      </p>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <>
-                              {r.trace.satisfiedConditions.length > 0 && (
-                                <p className="text-[#065F46]">
-                                  <strong>Met:</strong> {r.trace.satisfiedConditions.join(" · ")}
-                                </p>
-                              )}
-                              {r.trace.unsatisfiedConditions.length > 0 && (
-                                <p className="text-[#52525B]">
-                                  <strong>Not met:</strong> {r.trace.unsatisfiedConditions.join(" · ")}
-                                </p>
-                              )}
-                              {r.trace.unknownConditions.length > 0 && (
-                                <p className="text-[#92400E]">
-                                  <strong>Unknown / needs confirmation:</strong>{" "}
-                                  {r.trace.unknownConditions.join(" · ")}
-                                </p>
-                              )}
-                            </>
-                          )}
-                          {r.trace.sourceVersions.length > 0 && (
-                            <div className="space-y-1">
-                              <p className="font-semibold text-[#11181C]">Supporting sources:</p>
-                              {r.trace.sourceVersions.map((sv) => (
-                                <button
-                                  key={sv.id}
-                                  type="button"
-                                  onClick={() => onOpenSource(sv.id)}
-                                  className="block w-full rounded border border-[#D4DCD9] bg-white px-2 py-1 text-left text-[10.5px] text-[#0F3D3E] hover:bg-[#F2FAF7]"
+                            <div className="flex flex-wrap gap-1.5">
+                              {r.trace.evaluatedFacts.map((ef) => (
+                                <span
+                                  key={ef.fieldId}
+                                  className="max-w-full break-words border border-[#E2DDD0] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10.5px]"
                                 >
-                                  <span className="font-mono font-semibold">{sv.id}</span>{" "}
-                                  <span>— {sv.title}</span>
-                                  <span className="block text-[10px] text-[#526063]">
-                                    Clause: {sv.sectionOrClause ?? "Not specified"} · Eff.: {sv.effectiveDate} · Status: {sv.versionStatus} · Verification: <strong>{sv.verificationStatus}</strong>
-                                  </span>
-                                </button>
+                                  {ef.fieldId}:{" "}
+                                  {ef.value === undefined ? "missing" : formatFactValue(ef.value)}{" "}
+                                  <span className="text-[#5B665F]">({ef.verificationStatus})</span>
+                                </span>
                               ))}
                             </div>
                           )}
+                          {r.trace.phases && r.trace.phases.length > 0 && (
+                            <div className="divide-y divide-[#E2DDD0] border border-[#E2DDD0] bg-[#FFFFFF]">
+                              {r.trace.phases.map((ph) => (
+                                <div key={ph.phase} className="px-3 py-2">
+                                  <div className="flex items-center justify-between gap-2 font-medium">
+                                    <span>{ph.label}</span>
+                                    <span className="text-[11px] text-[#5B665F]">
+                                      {ph.phase === "conditional_scope"
+                                        ? ph.result === true
+                                          ? "Further review required"
+                                          : ph.result === false
+                                          ? "Direct requirement"
+                                          : "Needs check"
+                                        : ph.result === true
+                                        ? "Met"
+                                        : ph.result === false
+                                        ? "Not met"
+                                        : "Unknown"}
+                                    </span>
+                                  </div>
+                                  {ph.satisfiedConditions.length > 0 && (
+                                    <p className="mt-0.5 text-[#214B3B]">
+                                      Met: {ph.satisfiedConditions.join(" · ")}
+                                    </p>
+                                  )}
+                                  {ph.unsatisfiedConditions.length > 0 && (
+                                    <p className="mt-0.5 text-[#5B665F]">
+                                      Not met: {ph.unsatisfiedConditions.join(" · ")}
+                                    </p>
+                                  )}
+                                  {ph.unknownConditions.length > 0 && (
+                                    <p className="mt-0.5 text-[#6D4908]">
+                                      Unknown: {ph.unknownConditions.join(" · ")}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          {r.trace.sourceVersions.map((sv) => (
+                            <button
+                              key={sv.id}
+                              type="button"
+                              onClick={() => onOpenSource(sv.id)}
+                              className="block w-full border border-[#E2DDD0] bg-[#FFFFFF] px-3 py-1.5 text-left text-[11px] hover:border-[#214B3B]/40"
+                            >
+                              <span className="font-mono font-medium text-[#214B3B]">{sv.id}</span>{" "}
+                              — {sv.title} (Eff. {sv.effectiveDate} · {sv.verificationStatus})
+                            </button>
+                          ))}
                         </div>
                       )}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          st.pill
-                        )}
-                      >
-                        <span className={cn("h-1.5 w-1.5 rounded-full", st.dot)} />
-                        {st.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-[12px] capitalize text-[#4B585B]">
-                      {r.compliance === "not_applicable"
-                        ? "—"
-                        : r.compliance === "unmet"
-                        ? "Not ready"
-                        : r.compliance === "met"
-                        ? "Done"
-                        : "Pending"}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSource(r.def.sourceIds[0])}
-                        className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0F3D3E] underline decoration-[#B8CECA] underline-offset-2 hover:decoration-[#0F3D3E]"
-                      >
-                        <BookOpen className="h-3 w-3" />
-                        Read rule
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    </div>
+                  )}
+                </article>
+              );
+            })
+          )}
         </div>
 
-        {/* Plain-language License Match Explanation */}
-        <div className="rounded-xl border border-[#E3E7E6] bg-white">
-          <div className="border-b border-[#E3E7E6] bg-[#F8FAF9] px-4 py-3">
-            <h3 className="text-[13px] font-semibold text-[#11181C]">
-              How we picked your license type
-            </h3>
-            <p className="text-[11.5px] text-[#687378]">
-              We check each tier in order. If a key detail is missing or unclear, we wait for confirmation rather than guessing.
-            </p>
-          </div>
-          <div className="divide-y divide-[#F1F4F3]">
-            {evaluation.pathwayTrace.map((t) => {
-              const selected = evaluation.determinedPathway?.id === t.pathwayId;
-              return (
-                <div
-                  key={t.pathwayId}
-                  className={cn(
-                    "flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[12.5px]",
-                    selected && "bg-[#F2FAF7]"
-                  )}
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[#11181C]">{t.label}</span>
-                      {selected && (
-                        <span className="rounded bg-[#0F3D3E] px-1.5 py-0.5 text-[10px] font-medium text-white">
-                          Best match
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-0.5 text-[11.5px] text-[#526063]">{t.matchedReason}</p>
-                  </div>
-                  <span
+        {/* Collapsible Licence Tier Explainer */}
+        <section className="rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF] px-5 py-4">
+          <button
+            type="button"
+            onClick={() => setShowTierTrace((v) => !v)}
+            className="flex w-full items-center justify-between gap-3 text-left"
+          >
+            <div>
+              <h2 className="font-serif text-[18px] font-medium text-[#29352E]">
+                How we picked your licence category
+              </h2>
+              <p className="text-[12.5px] text-[#5B665F]">
+                See which licence levels match your current business details.
+              </p>
+            </div>
+            <span className="shrink-0 text-[12.5px] font-medium text-[#214B3B]">
+              {showTierTrace ? "Hide" : "Show"}
+            </span>
+          </button>
+
+          {showTierTrace && (
+            <div className="animate-reveal mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              {evaluation.pathwayTrace.map((t) => {
+                const selected = evaluation.determinedPathway?.id === t.pathwayId;
+                return (
+                  <div
+                    key={t.pathwayId}
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[11px] font-medium",
-                      t.result === true
-                        ? "bg-[#ECFDF5] text-[#065F46]"
-                        : t.result === false
-                        ? "bg-[#F4F4F5] text-[#52525B]"
-                        : "bg-[#FFFBEB] text-[#92400E]"
+                      "rounded-[8px] border p-3.5 text-[12.5px]",
+                      selected
+                        ? "border-[#214B3B] bg-[#DCE5D9]/55"
+                        : t.result === undefined
+                        ? "border-[#E8C77D] bg-[#FDF3DD]/65"
+                        : "border-[#E2DDD0] bg-[#F6F3EB]"
                     )}
                   >
-                    {t.result === true
-                      ? "Matches"
-                      : t.result === false
-                      ? "Does not apply"
-                      : "More info needed"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                    <p className="font-semibold text-[#29352E]">
+                      {selected ? "✓ " : ""}
+                      {t.label}
+                    </p>
+                    <p className="mt-1 text-[12px] text-[#5B665F]">{t.matchedReason}</p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
 }
 
-/* ---------------- 2. DOCUMENTS (WITH INTERACTIVE SAMPLE IMAGES) ---------------- */
+/* ---------------- 2. DOCUMENTS ---------------- */
 export function DocumentVaultView({
   pack,
   lang,
@@ -404,8 +571,13 @@ export function DocumentVaultView({
   onUploadFile: (file: File) => void;
   onOpenSource: (id: string) => void;
 }) {
-  const docs = evaluation.documents.filter((d) => d.status !== "inapplicable");
+  const requiredDocs = evaluation.documents.filter((d) => d.status === "applicable");
+  const conditionalDocs = evaluation.documents.filter(
+    (d) => d.status === "conditional" || d.status === "unresolved"
+  );
+  const notNeededDocs = evaluation.documents.filter((d) => d.status === "inapplicable");
   const [loadingSample, setLoadingSample] = useState<string | null>(null);
+  const [showNotNeeded, setShowNotNeeded] = useState(false);
 
   const trySampleImage = async (src: string, fileName: string) => {
     setLoadingSample(fileName);
@@ -419,22 +591,101 @@ export function DocumentVaultView({
     }
   };
 
+  const renderDocRow = (d: (typeof evaluation.documents)[number]) => {
+    const specimen = guessDocSpecimen(d.def.id, d.def.name);
+    const isConditional = d.status === "conditional" || d.status === "unresolved";
+    const rowCls = d.uploaded
+      ? "border-[#AABBA8] bg-[#DCE5D9]/55"
+      : isConditional
+      ? "border-[#E8C77D] bg-[#FDF3DD]/60"
+      : "border-[#E2DDD0] bg-[#FFFFFF]";
+
+    return (
+      <article
+        key={d.def.id}
+        className={cn(
+          "flex flex-col gap-4 rounded-[9px] border p-4 sm:flex-row sm:items-center sm:justify-between",
+          rowCls
+        )}
+      >
+        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+          <DocumentSpecimen kind={specimen} className="hidden h-14 w-12 shrink-0 sm:block" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={cn(
+                  "rounded-[4px] px-2 py-0.5 text-[11px] font-semibold",
+                  d.uploaded
+                    ? "bg-[#214B3B] text-[#FFFFFF]"
+                    : isConditional
+                    ? "bg-[#E8B95F] text-[#29352E]"
+                    : "bg-[#F9ECE5] text-[#843B21]"
+                )}
+              >
+                {d.uploaded ? "✓ Ready" : isConditional ? "◔ May be needed" : "! Needed"}
+              </span>
+              <h3 className="font-serif text-[18px] font-medium leading-snug text-[#29352E]">
+                {lang === "hinglish" ? d.def.hinglishName : d.def.name}
+              </h3>
+            </div>
+            <p className="text-[13px] leading-relaxed text-[#5B665F]">
+              {lang === "hinglish" ? d.def.purposeHinglish : d.def.purposeEnglish}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6E7872]">
+              <span>Accepted: {d.def.maxSizeNote}</span>
+              {d.def.sourceIds[0] && (
+                <button
+                  type="button"
+                  onClick={() => onOpenSource(d.def.sourceIds[0])}
+                  className="font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
+                >
+                  Why is this asked?
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onToggleMockDoc(d.def.id, d.def.name)}
+          className={cn(
+            "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[7px] border px-3.5 text-[12.5px] font-medium whitespace-nowrap transition",
+            d.uploaded
+              ? "border-[#214B3B] bg-[#FFFFFF] text-[#214B3B] hover:bg-[#F6F3EB]"
+              : "bg-[#214B3B] border-[#214B3B] text-[#FFFFFF] hover:bg-[#18382C]"
+          )}
+        >
+          {d.uploaded ? (
+            <>
+              <Check className="h-3.5 w-3.5" />
+              Ready (undo)
+            </>
+          ) : (
+            "I have this ready"
+          )}
+        </button>
+      </article>
+    );
+  };
+
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-serif text-[21px] font-semibold tracking-tight text-[#11181C]">
-              Documents
-            </h2>
-            <p className="mt-0.5 text-[13px] text-[#526063]">
-              Keep these papers ready for your application. Upload a photo or PDF to auto-read details and spot mismatches.
+    <div className="h-full min-w-0 overflow-x-hidden overflow-y-auto bg-[#F6F3EB] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto min-w-0 max-w-4xl space-y-7">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl space-y-1.5">
+            <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
+              Your papers
+            </h1>
+            <p className="text-[14.5px] leading-relaxed text-[#5B665F]">
+              Arrange these papers before you apply. Upload a photo or PDF and we’ll read it and warn you if anything doesn’t match.
             </p>
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#0F3D3E] px-3 py-2 text-[12px] font-medium text-white transition hover:bg-[#165253]">
-            <Upload className="h-3.5 w-3.5" />
-            Upload Photo or PDF
+          <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[8px] bg-[#214B3B] px-4 text-[13px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]">
+            <Upload strokeWidth={1.7} className="h-3.5 w-3.5" />
+            Upload PDF or Photo
             <input
+              id="documents-file-upload"
               type="file"
               accept=".pdf,image/*,.txt,.csv"
               className="hidden"
@@ -445,96 +696,116 @@ export function DocumentVaultView({
               }}
             />
           </label>
+        </header>
+
+        {/* Progress strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E2DDD0] bg-[#FFFFFF] px-4 py-3 text-[13px]">
+          <span className="font-medium text-[#29352E]">
+            {evaluation.counts.docsUploaded} of {evaluation.counts.docsRequired} required papers ready
+          </span>
+          <div className="h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#ECE7DB]">
+            <div
+              className="h-full rounded-full bg-[#214B3B] transition-all duration-300"
+              style={{
+                width: `${
+                  evaluation.counts.docsRequired > 0
+                    ? Math.round(
+                        (evaluation.counts.docsUploaded / evaluation.counts.docsRequired) * 100
+                      )
+                    : 0
+                }%`,
+              }}
+            />
+          </div>
         </div>
 
-        {/* Interactive Sample Documents Gallery */}
-        <div className="rounded-xl border border-[#E5E2D9] bg-[#FAF8F3] p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <div>
-              <h3 className="text-[12.5px] font-semibold text-[#11181C]">
-                Try with sample documents
-              </h3>
-              <p className="text-[11.5px] text-[#6C6A61]">
-                Click either sample image to scan it live and update your case automatically.
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* Visible Sample Document Photos */}
+        <section className="rounded-[10px] border border-[#E8C77D] bg-[#FDF3DD]/65 p-4">
+          <p className="text-[12.5px] font-semibold text-[#6D4908]">
+            Try scanning an example paper or product packet
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {SAMPLE_DOCS.map((s) => (
               <div
-                key={s.fileName}
-                className="flex flex-col overflow-hidden rounded-lg border border-[#DFDBD0] bg-white sm:flex-row"
+                key={`top-${s.fileName}`}
+                className="flex items-start gap-3 rounded-[8px] border border-[#E2DDD0] bg-[#FFFFFF] p-2.5"
               >
                 <img
                   src={s.src}
                   alt={s.title}
-                  className="h-32 w-full object-cover sm:h-auto sm:w-36"
+                  className="h-20 w-24 shrink-0 rounded-[5px] border border-[#E2DDD0] object-cover"
                 />
-                <div className="flex flex-1 flex-col justify-between p-3">
-                  <div>
-                    <p className="text-[12.5px] font-semibold text-[#11181C]">{s.title}</p>
-                    <p className="mt-1 text-[11.5px] leading-snug text-[#526063]">{s.caption}</p>
-                  </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold text-[#29352E]">{s.title}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-[#5B665F]">{s.caption}</p>
                   <button
                     type="button"
                     disabled={loadingSample === s.fileName}
                     onClick={() => trySampleImage(s.src, s.fileName)}
-                    className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-md border border-[#CBE0DC] bg-[#EAF4F2] px-2.5 py-1 text-[11px] font-medium text-[#0F3D3E] transition hover:bg-[#D5EBE6] disabled:opacity-50"
+                    className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B] disabled:opacity-50"
                   >
-                    <Sparkles className="h-3 w-3" />
-                    {loadingSample === s.fileName ? "Scanning..." : "Scan this sample"}
+                    {loadingSample === s.fileName ? "Reading…" : "Try this sample"}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Uploaded evidence records with confirm / remap controls */}
-        {uploadedDocs.length > 0 && (
-          <div className="overflow-hidden rounded-xl border border-[#E3E7E6] bg-white">
-            <div className="border-b border-[#E3E7E6] bg-[#F8FAF9] px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#687378]">
-              Files You Added ({uploadedDocs.length})
-            </div>
-            <div className="divide-y divide-[#F1F4F3]">
-              {uploadedDocs.map((d) => (
-                <div key={d.id} className="space-y-2 px-4 py-3 text-[12.5px]">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-[#11181C]">{d.fileName}</span>
+        {/* Uploaded files (exclude synthetic manual checkboxes) */}
+        {uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length > 0 && (
+          <section className="space-y-2.5">
+            <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
+              Files you uploaded ({uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length})
+            </h2>
+            <div className="space-y-2.5">
+              {uploadedDocs
+                .filter((d) => !d.extractedSummary.startsWith("Marked ready manually"))
+                .map((d) => (
+                <div
+                  key={d.id}
+                  className={cn(
+                    "space-y-2 rounded-[9px] border p-4 text-[13px]",
+                    d.conflictsDetected.length > 0
+                      ? "border-[#DFB39E] bg-[#F9ECE5]/70"
+                      : d.verificationStatus === "verified"
+                      ? "border-[#AABBA8] bg-[#DCE5D9]/55"
+                      : "border-[#E8C77D] bg-[#FDF3DD]/65"
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                      <FileText strokeWidth={1.6} className="h-4 w-4 shrink-0 text-[#214B3B]" />
+                      <span className="truncate font-semibold text-[#29352E]">{d.fileName}</span>
                       <span
                         className={cn(
-                          "rounded-full border px-2 py-0.5 text-[10px] font-medium",
+                          "rounded-[4px] px-2 py-0.5 text-[11px] font-semibold",
                           d.verificationStatus === "verified"
-                            ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]"
-                            : d.verificationStatus === "mapped_unverified"
-                            ? "border-[#D8E0F0] bg-[#F1F4FA] text-[#2C4A7C]"
-                            : "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]"
+                            ? "bg-[#214B3B] text-[#FFFFFF]"
+                            : "bg-[#FFFFFF] text-[#6D4908]"
                         )}
                       >
                         {d.verificationStatus === "verified"
-                          ? "Confirmed"
+                          ? "✓ Confirmed"
                           : d.verificationStatus === "mapped_unverified"
-                          ? "Mapped (unverified)"
-                          : "Confirm type"}
+                          ? "Matched — confirm below"
+                          : "Choose which paper this is"}
                       </span>
-                      {d.mode && (
-                        <span className="text-[10px] text-[#8B979B]">
-                          {d.mode === "gemini" ? "Live AI" : "Offline fallback"}
-                        </span>
-                      )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
+
+                    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                       <select
+                        id={`doc-type-${d.id}`}
                         aria-label={`Document type for ${d.fileName}`}
                         value={d.docTypeId}
                         onChange={(e) => onUpdateDocType(d.id, e.target.value, false)}
-                        className="max-w-[210px] rounded border border-[#DCE2E0] bg-white px-2 py-1 text-[11px] text-[#11181C]"
+                        className="h-9 w-full rounded-[6px] border border-[#CFC8B8] bg-[#FFFFFF] px-2.5 text-[12px] text-[#29352E] sm:w-auto sm:max-w-[230px]"
                       >
-                        <option value="general">Unassigned / General</option>
+                        <option value="general">Not matched yet</option>
                         {pack.documents.map((opt) => (
                           <option key={opt.id} value={opt.id}>
-                            {opt.hinglishName}
+                            {lang === "hinglish" ? opt.hinglishName : opt.name}
                           </option>
                         ))}
                       </select>
@@ -542,109 +813,72 @@ export function DocumentVaultView({
                         <button
                           type="button"
                           onClick={() => onUpdateDocType(d.id, d.docTypeId, true)}
-                          className="rounded border border-[#CBE0DC] bg-[#EAF4F2] px-2 py-1 text-[11px] font-medium text-[#0F3D3E] hover:bg-[#D5EBE6]"
+                          className="h-9 rounded-[6px] bg-[#214B3B] px-3 text-[12px] font-medium whitespace-nowrap text-[#FFFFFF] hover:bg-[#18382C]"
                         >
-                          Confirm Ready
+                          Looks right
                         </button>
                       )}
                     </div>
                   </div>
-                  <p className="text-[12px] text-[#526063]">{d.extractedSummary}</p>
-                  {d.warning && (
-                    <p className="text-[11px] text-[#92400E]">{d.warning}</p>
-                  )}
+                  <p className="pl-6 text-[12.5px] text-[#5B665F]">{d.extractedSummary}</p>
+                  {d.warning && <p className="pl-6 text-[12px] text-[#6D4908]">{d.warning}</p>}
                   {d.conflictsDetected.length > 0 && (
-                    <p className="inline-flex items-center gap-1.5 rounded border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[11px] font-medium text-[#991B1B]">
-                      <FileWarning className="h-3 w-3" />
-                      Mismatch found: {d.conflictsDetected.join("; ")}
+                    <p className="ml-6 inline-flex items-center gap-1.5 font-medium text-[#843B21]">
+                      <AlertTriangle className="h-4 w-4 shrink-0" />
+                      Doesn’t match earlier details: {d.conflictsDetected.join("; ")}
                     </p>
                   )}
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Checklist Table */}
-        <div className="overflow-x-auto rounded-xl border border-[#E3E7E6] bg-white">
-          <table className="w-full min-w-[680px] border-collapse text-left text-[12.5px]">
-            <thead>
-              <tr className="border-b border-[#E3E7E6] bg-[#F8FAF9] text-[11px] font-medium uppercase tracking-wider text-[#687378]">
-                <th className="px-4 py-3">Document</th>
-                <th className="px-4 py-3">Needed?</th>
-                <th className="px-4 py-3">File Type</th>
-                <th className="px-4 py-3">Rule</th>
-                <th className="px-4 py-3 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F4F3]">
-              {docs.map((d) => {
-                const st = STATUS_META[d.status];
-                return (
-                  <tr key={d.def.id} className="align-top transition hover:bg-[#FAFCFB]">
-                    <td className="px-4 py-3.5">
-                      <p className="font-medium text-[#11181C]">
-                        {lang === "hinglish" ? d.def.hinglishName : d.def.name}
-                      </p>
-                      <p className="mt-0.5 text-[11.5px] text-[#526063]">
-                        {lang === "hinglish" ? d.def.purposeHinglish : d.def.purposeEnglish}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                          st.pill
-                        )}
-                      >
-                        <span className={cn("h-1.5 w-1.5 rounded-full", st.dot)} />
-                        {st.label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 text-[11.5px] text-[#687378]">
-                      {d.def.maxSizeNote}
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenSource(d.def.sourceIds[0])}
-                        className="text-[11.5px] font-medium text-[#0F3D3E] underline decoration-[#B8CECA] underline-offset-2"
-                      >
-                        View
-                      </button>
-                    </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => onToggleMockDoc(d.def.id, d.def.name)}
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11.5px] font-medium transition",
-                          d.uploaded
-                            ? "border-[#99CDC4] bg-[#EAF4F2] text-[#0F3D3E]"
-                            : "border-[#DCE2E0] bg-white text-[#4B585B] hover:bg-[#F6F7F4]"
-                        )}
-                      >
-                        {d.uploaded ? (
-                          <>
-                            <Check className="h-3 w-3" /> Ready
-                          </>
-                        ) : (
-                          "I have this"
-                        )}
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        {/* Group 1: Required */}
+        <section className="space-y-3">
+          <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
+            Required papers ({requiredDocs.length})
+          </h2>
+          <div className="space-y-2.5">{requiredDocs.map(renderDocRow)}</div>
+        </section>
+
+        {/* Group 2: Conditional */}
+        {conditionalDocs.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
+              May be needed depending on your details ({conditionalDocs.length})
+            </h2>
+            <div className="space-y-2.5">{conditionalDocs.map(renderDocRow)}</div>
+          </section>
+        )}
+
+        {/* Group 3: Not needed right now */}
+        {notNeededDocs.length > 0 && (
+          <section className="rounded-[9px] border border-[#E2DDD0] bg-[#FFFFFF]/70 px-4 py-3">
+            <button
+              type="button"
+              onClick={() => setShowNotNeeded((v) => !v)}
+              className="flex w-full items-center justify-between text-left text-[13px] font-medium text-[#5B665F]"
+            >
+              <span>Not needed for your business right now ({notNeededDocs.length})</span>
+              <span>{showNotNeeded ? "Hide" : "Show"}</span>
+            </button>
+            {showNotNeeded && (
+              <ul className="mt-3 space-y-1.5 border-t border-[#E2DDD0] pt-3 text-[13px] text-[#5B665F]">
+                {notNeededDocs.map((d) => (
+                  <li key={d.def.id}>— {lang === "hinglish" ? d.def.hinglishName : d.def.name}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
       </div>
     </div>
   );
 }
 
-/* ---------------- 3. PRACTICE FORM ---------------- */
+/* ---------------- 3. APPLICATION PREVIEW ---------------- */
 export function MockDraftView({
   pack,
   facts,
@@ -661,107 +895,120 @@ export function MockDraftView({
   const pw = evaluation.determinedPathway;
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 lg:px-8">
-      <div className="mx-auto max-w-3xl space-y-4">
-        <div className="no-print flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-[21px] font-semibold tracking-tight text-[#11181C]">
-              Practice Application Form
-            </h2>
-            <p className="mt-0.5 text-[13px] text-[#526063]">
-              Pre-filled from your answers so you can review everything before visiting the official portal.
+    <div className="h-full overflow-y-auto bg-[#F6F3EB] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-3xl space-y-5">
+        <header className="no-print flex flex-wrap items-end justify-between gap-4 sm:flex-nowrap">
+          <div className="min-w-0 space-y-1">
+            <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
+              Application Preview
+            </h1>
+            <p className="text-[14px] text-[#5B665F]">
+              Review every line before you visit the official government portal.
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2">
             <button
               type="button"
               onClick={onDownloadJson}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#DCE2E0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#11181C] hover:bg-[#F6F7F4]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 text-[12.5px] font-medium text-[#29352E] hover:bg-[#DCE5D9]/40"
             >
               <Download className="h-3.5 w-3.5" />
-              Save File
+              Save copy
             </button>
             <button
               type="button"
               onClick={onPrint}
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#0F3D3E] px-3 py-1.5 text-[12px] font-medium text-white hover:bg-[#165253]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-[7px] bg-[#214B3B] px-4 text-[12.5px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
             >
               <Printer className="h-3.5 w-3.5" />
               Print / PDF
             </button>
           </div>
+        </header>
+
+        {/* Clear Mustard Notice */}
+        <div className="no-print flex items-start gap-2.5 rounded-[8px] border border-[#E8C77D] bg-[#FDF3DD] px-4 py-3 text-[13px] text-[#6D4908]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            <strong>Draft for your review only.</strong> Nothing here has been sent to the government, and this is not an official approval.
+          </span>
         </div>
 
-        <div className="print-container rounded-xl border border-[#DCD8CD] bg-white p-6 shadow-xs sm:p-8">
-          <div className="-mx-6 -mt-6 mb-6 flex flex-wrap items-start justify-between gap-3 rounded-t-xl border-b border-[#E5E0D3] bg-[#FBF9F4] px-6 py-5 sm:-mx-8 sm:-mt-8 sm:px-8">
+        {/* Printable white worksheet */}
+        <div className="print-container rounded-[10px] border border-[#CFC8B8] bg-[#FFFFFF] p-6 sm:p-10">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-[#214B3B] pb-5">
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-widest text-[#7A7567]">
-                Practice Worksheet · Not Sent to Government
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#843B21]">
+                Practice Copy — Not Official
               </p>
-              <h3 className="mt-1 font-serif text-[20px] font-bold text-[#11181C]">
-                {pw ? pw.formName : "Application Form — Need More Details"}
-              </h3>
-              <p className="text-[12px] text-[#526063]">{pw?.authority ?? pack.authority}</p>
+              <h2 className="mt-1 font-serif text-[25px] font-medium leading-snug text-[#29352E]">
+                {pw ? pw.formName : "Application draft — a few details left"}
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#5B665F]">
+                {pw?.authority ?? pack.authority}
+              </p>
             </div>
-            <span className="rounded border border-[#C28120] bg-[#FFFBEB] px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
-              DRAFT ONLY
+            <span className="rounded-[5px] border border-[#DFB39E] bg-[#F9ECE5] px-2.5 py-1 text-[11px] font-semibold text-[#843B21]">
+              Draft Only
             </span>
           </div>
 
           {!evaluation.canDraftMockSubmission ? (
-            <div className="my-8 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-6 text-center">
-              <AlertCircle className="mx-auto h-6 w-6 text-[#991B1B]" />
-              <p className="mt-2 text-[13px] font-semibold text-[#991B1B]">
-                Paused until open questions are resolved
+            <div className="py-12 text-center">
+              <AlertTriangle className="mx-auto h-7 w-7 text-[#C87958]" />
+              <p className="mt-3 font-serif text-[19px] font-medium text-[#29352E]">
+                Paused until a quick check is finished
               </p>
-              <p className="mt-1 text-[12px] text-[#7F1D1D]">
+              <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5B665F]">
                 {pw
-                  ? "An item needs clarification from an official first. See the Needs Official Help tab."
-                  : "Answer a few quick questions in Help Desk so we can prepare the right form."}
+                  ? "An item needs a quick confirmation with your local food safety office first. Check Help Desk → Needs Official Help."
+                  : "Share a few details about your business so we can fill in the right form."}
               </p>
             </div>
           ) : (
-            <div className="mt-6 space-y-6">
+            <div className="mt-8 space-y-8">
               {pw?.draftSections.map((sec) => (
-                <div key={sec.title}>
-                  <h4 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#526063]">
+                <section key={sec.title}>
+                  <h3 className="border-b border-[#E2DDD0] pb-2 text-[12px] font-semibold text-[#214B3B]">
                     {sec.title}
-                  </h4>
-                  <div className="grid grid-cols-1 border-l border-t border-[#E3E7E6] sm:grid-cols-2">
+                  </h3>
+                  <dl className="divide-y divide-[#E2DDD0]/75">
                     {sec.fields.map((f) => {
-                      const def = pack.factFields.find((d) => d.id === f.factId);
                       const entry = f.factId ? facts[f.factId] : undefined;
                       const val =
                         f.fixedValue ??
-                        (entry ? formatFactValue(entry.value, def?.unit) : null);
+                        (entry ? formatReadableValue(pack, f.factId ?? "", entry.value) : null);
                       const missing = !val || val === "Not provided";
                       return (
-                        <div key={f.key} className="border-b border-r border-[#E3E7E6] p-3">
-                          <p className="text-[10.5px] font-medium text-[#687378]">{f.label}</p>
-                          <p
+                        <div
+                          key={f.key}
+                          className="grid grid-cols-1 gap-1 py-3 text-[13.5px] sm:grid-cols-12 sm:gap-4"
+                        >
+                          <dt className="text-[#5B665F] sm:col-span-5">{f.label}</dt>
+                          <dd
                             className={cn(
-                              "mt-1 text-[12.5px] font-medium",
+                              "font-medium tabular-nums sm:col-span-7",
                               missing
-                                ? "text-[#B45309]"
+                                ? "text-[#6D4908]"
                                 : entry?.ambiguous
-                                ? "text-[#991B1B]"
-                                : "text-[#11181C]"
+                                ? "text-[#843B21]"
+                                : "text-[#29352E]"
                             )}
                           >
-                            {missing ? "Still needed" : val}
-                          </p>
+                            {missing ? "Still needed before filing" : val}
+                          </dd>
                         </div>
                       );
                     })}
-                  </div>
-                </div>
+                  </dl>
+                </section>
               ))}
             </div>
           )}
 
           {evaluation.blockers.length > 0 && evaluation.canDraftMockSubmission && (
-            <div className="mt-6 border-t border-[#E3E7E6] pt-4 text-[12px] text-[#991B1B]">
-              <strong>Complete these before official filing:</strong>{" "}
+            <div className="mt-8 rounded-[7px] border-l-[3px] border-[#C87958] bg-[#F9ECE5] px-4 py-3 text-[13px] text-[#843B21]">
+              <strong>Arrange before official filing:</strong>{" "}
               {evaluation.blockers.map((b) => b.def.title).join(", ")}.
             </div>
           )}
@@ -771,7 +1018,7 @@ export function MockDraftView({
   );
 }
 
-/* ---------------- 4. BUSINESS DETAILS & HISTORY ---------------- */
+/* ---------------- 4. BUSINESS DETAILS ---------------- */
 export function AuditFactsView({
   pack,
   facts,
@@ -804,7 +1051,10 @@ export function AuditFactsView({
     } else if (type === "string_array") {
       onUpdateFact(
         fieldId,
-        raw.split(",").map((s) => s.trim()).filter(Boolean)
+        raw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
       );
     } else {
       onUpdateFact(fieldId, raw);
@@ -816,145 +1066,200 @@ export function AuditFactsView({
     });
   };
 
+  const groupedIds = new Set<string>();
+  const sections: { id: string; title: string; description: string; fields: FactFieldDef[] }[] = [];
+
+  for (const g of BUSINESS_FACT_GROUPS) {
+    const fields = g.fieldIds
+      .map((id) => pack.factFields.find((f) => f.id === id))
+      .filter((f): f is FactFieldDef => Boolean(f));
+    if (fields.length > 0) {
+      fields.forEach((f) => groupedIds.add(f.id));
+      sections.push({ id: g.id, title: g.title, description: g.description, fields });
+    }
+  }
+  const extraFields = pack.factFields.filter((f) => !groupedIds.has(f.id));
+  if (extraFields.length > 0) {
+    sections.push({
+      id: "additional",
+      title: "Other details",
+      description: "Additional items for this guide.",
+      fields: extraFields,
+    });
+  }
+
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 lg:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div>
-          <h2 className="font-serif text-[21px] font-semibold tracking-tight text-[#11181C]">
+    <div className="h-full min-w-0 overflow-x-hidden overflow-y-auto bg-[#F6F3EB] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto min-w-0 max-w-4xl space-y-7">
+        <header className="space-y-1.5">
+          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
             Business Details
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[#526063]">
-            Update any answer below and your recommended license and checklist refresh right away.
+          </h1>
+          <p className="max-w-2xl text-[14.5px] leading-relaxed text-[#5B665F]">
+            Change any answer right here and your recommended licence and paper list update immediately.
           </p>
+        </header>
+
+        {/* Legend showing meaningful color differentiation */}
+        <div className="flex flex-wrap gap-2 text-[12px]">
+          <span className="rounded-[5px] bg-[#DCE5D9] px-2.5 py-1 font-medium text-[#214B3B]">
+            ✓ Confirmed by you
+          </span>
+          <span className="rounded-[5px] bg-[#E6EEF2] px-2.5 py-1 font-medium text-[#35566B]">
+            Read from a document
+          </span>
+          <span className="rounded-[5px] bg-[#EDE9DE] px-2.5 py-1 font-medium text-[#5B665F]">
+            Noted from chat
+          </span>
+          <span className="rounded-[5px] border border-[#E8C77D] bg-[#FDF3DD] px-2.5 py-1 font-medium text-[#6D4908]">
+            ? Needs confirmation
+          </span>
         </div>
 
+        {/* Terracotta Mismatch / Conflict Panel */}
         {openConflicts.length > 0 && (
-          <div className="rounded-xl border border-[#FECACA] bg-white">
-            <div className="border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[12px] font-semibold text-[#991B1B]">
-              Details that don&apos;t match ({openConflicts.length})
-            </div>
-            <div className="divide-y divide-[#F1F4F3]">
+          <section className="rounded-[10px] border border-[#DFB39E] border-l-[5px] border-l-[#C87958] bg-[#F9ECE5] p-5">
+            <h2 className="flex items-center gap-2 text-[14px] font-semibold text-[#843B21]">
+              <AlertTriangle className="h-4 w-4" />
+              Please choose the correct answer ({openConflicts.length})
+            </h2>
+            <div className="mt-3 space-y-3">
               {openConflicts.map((c) => (
-                <div key={c.id} className="space-y-2 px-4 py-3.5 text-[12px]">
-                  <p className="font-medium text-[#11181C]">{c.note}</p>
-                  <div className="grid grid-cols-1 gap-2 rounded-lg bg-[#FAFBFB] p-2.5 text-[11px] sm:grid-cols-2">
-                    <div>
-                      <p className="font-semibold text-[#3F4E50]">Existing ({c.existingVerificationStatus ?? c.existingProvenance})</p>
-                      <p className="font-mono text-[#11181C]">{formatFactValue(c.existingValue)}</p>
-                      <p className="text-[#687378]">
-                        Source: {c.existingSourceRef ?? c.existingProvenance}
-                        {c.existingConfidence !== undefined ? ` · ${Math.round(c.existingConfidence * 100)}%` : ""}
+                <div
+                  key={c.id}
+                  className="space-y-3 rounded-[8px] border border-[#E3C1B0] bg-[#FFFFFF] p-4 text-[13px]"
+                >
+                  <p className="font-medium text-[#29352E]">{c.note}</p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-[6px] bg-[#F6F3EB] p-3">
+                      <p className="text-[11px] font-semibold text-[#5B665F]">
+                        Earlier answer
                       </p>
-                      {c.existingQuote && <p className="truncate text-[#8B979B]">&ldquo;{c.existingQuote}&rdquo;</p>}
+                      <p className="mt-1 text-[15px] font-semibold tabular-nums text-[#214B3B]">
+                        {formatFactValue(c.existingValue)}
+                      </p>
+                      <p className="mt-0.5 text-[11.5px] text-[#6E7872]">
+                        {c.existingSourceRef ?? c.existingProvenance}
+                      </p>
                     </div>
-                    <div>
-                      <p className="font-semibold text-[#991B1B]">Incoming ({c.incomingVerificationStatus ?? c.incomingProvenance})</p>
-                      <p className="font-mono text-[#11181C]">{formatFactValue(c.incomingValue)}</p>
-                      <p className="text-[#687378]">
-                        Source: {c.incomingSourceRef ?? c.incomingProvenance}
-                        {c.incomingConfidence !== undefined ? ` · ${Math.round(c.incomingConfidence * 100)}%` : ""}
+                    <div className="rounded-[6px] bg-[#FDF3DD] p-3">
+                      <p className="text-[11px] font-semibold text-[#6D4908]">
+                        Newer value found
                       </p>
-                      {c.incomingQuote && <p className="truncate text-[#8B979B]">&ldquo;{c.incomingQuote}&rdquo;</p>}
+                      <p className="mt-1 text-[15px] font-semibold tabular-nums text-[#29352E]">
+                        {formatFactValue(c.incomingValue)}
+                      </p>
+                      <p className="mt-0.5 text-[11.5px] text-[#6D4908]">
+                        {c.incomingSourceRef ?? c.incomingProvenance}
+                      </p>
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={() => onResolveConflict(c.id, false)}
-                      className="rounded-md border border-[#DCE2E0] px-2.5 py-1 text-[11.5px] font-medium text-[#4B585B] hover:bg-[#F6F7F4]"
+                      className="rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] font-medium text-[#29352E] hover:bg-[#F6F3EB]"
                     >
-                      Keep existing ({formatFactValue(c.existingValue)})
+                      Keep {formatFactValue(c.existingValue)}
                     </button>
                     <button
                       type="button"
                       onClick={() => onResolveConflict(c.id, true)}
-                      className="rounded-md bg-[#0F3D3E] px-2.5 py-1 text-[11.5px] font-medium text-white hover:bg-[#165253]"
+                      className="rounded-[7px] bg-[#214B3B] px-3 py-1.5 text-[12.5px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
                     >
-                      Accept new ({formatFactValue(c.incomingValue)})
+                      Use {formatFactValue(c.incomingValue)}
                     </button>
                     <button
                       type="button"
                       onClick={() => onRequestClarification(c.id)}
-                      className="rounded-md border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1 text-[11.5px] font-medium text-[#92400E] hover:bg-[#FEF3C7]"
+                      className="rounded-[7px] border border-[#E8C77D] bg-[#FDF3DD] px-3 py-1.5 text-[12.5px] font-medium text-[#6D4908] hover:bg-[#faebc9]"
                     >
-                      Request clarification
+                      Check later
                     </button>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
-          <div className="overflow-hidden rounded-xl border border-[#E3E7E6] bg-white xl:col-span-3">
-            <div className="border-b border-[#E3E7E6] bg-[#F8FAF9] px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#687378]">
-              Your Answers
+        {/* 5 Friendly White Sections */}
+        {sections.map((sec) => (
+          <section
+            key={sec.id}
+            className="rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF] p-5 sm:p-6"
+          >
+            <div className="border-b border-[#E2DDD0] pb-3.5">
+              <h2 className="font-serif text-[21px] font-medium text-[#29352E]">{sec.title}</h2>
+              <p className="mt-0.5 text-[13px] text-[#5B665F]">{sec.description}</p>
             </div>
-            <div className="divide-y divide-[#F1F4F3]">
-              {pack.factFields.map((field) => {
+
+            <div className="divide-y divide-[#E2DDD0]/75">
+              {sec.fields.map((field) => {
                 const entry = facts[field.id];
+                const inputId = `fact-input-${field.id}`;
+                const verMeta = entry
+                  ? VERIFICATION_LABEL[entry.verificationStatus ?? "UNVERIFIED"]
+                  : null;
+
                 return (
                   <div
                     key={field.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-[12.5px]"
+                    className="flex min-w-0 flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                   >
-                    <div className="min-w-[180px] flex-1">
-                      <p className="font-medium text-[#11181C]">
-                        {field.label}
-                        {entry?.verificationStatus === "CONFLICTED" && (
-                          <span className="ml-2 rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#991B1B]">
-                            Conflicted
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label
+                          htmlFor={inputId}
+                          className="text-[14px] font-medium text-[#29352E]"
+                        >
+                          {field.label}
+                        </label>
+                        {verMeta && (
+                          <span
+                            className={cn(
+                              "rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+                              verMeta.cls
+                            )}
+                          >
+                            {verMeta.label}
                           </span>
                         )}
-                        {entry?.verificationStatus === "NEEDS_CLARIFICATION" && (
-                          <span className="ml-2 rounded bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-medium text-[#92400E]">
-                            Needs clarification
-                          </span>
-                        )}
-                        {entry?.verificationStatus === "USER_CONFIRMED" && (
-                          <span className="ml-2 rounded bg-[#ECFDF5] px-1.5 py-0.5 text-[10px] font-medium text-[#065F46]">
-                            User confirmed
-                          </span>
-                        )}
-                        {entry?.verificationStatus === "DOCUMENT_SUPPORTED" && (
-                          <span className="ml-2 rounded bg-[#F1F4FA] px-1.5 py-0.5 text-[10px] font-medium text-[#2C4A7C]">
-                            Document supported
-                          </span>
-                        )}
-                        {entry?.verificationStatus === "EXTRACTED" && (
-                          <span className="ml-2 rounded bg-[#F4F5F6] px-1.5 py-0.5 text-[10px] font-medium text-[#52525B]">
-                            Extracted
-                          </span>
-                        )}
-                      </p>
+                      </div>
                       {entry && (
-                        <p className="truncate text-[11px] text-[#8B979B]">
-                          {PROVENANCE_HUMAN[entry.provenance] ?? "Saved"}
-                          {` · ${Math.round(entry.confidence * 100)}%`}
+                        <p className="mt-0.5 text-[12px] text-[#6E7872]">
+                          {FRIENDLY_PROVENANCE[entry.provenance] ?? "Saved"}
                           {entry.previousValue !== undefined
-                            ? ` · prev: ${formatFactValue(entry.previousValue, field.unit)}`
+                            ? ` · changed from ${formatReadableValue(
+                                pack,
+                                field.id,
+                                entry.previousValue
+                              )}`
                             : ""}
-                          {entry.evidenceQuote ? ` · "${entry.evidenceQuote}"` : ""}
                         </p>
                       )}
                       {entry?.ambiguityReason && (
-                        <p className="text-[11px] text-[#991B1B]">{entry.ambiguityReason}</p>
+                        <p className="mt-0.5 text-[12px] text-[#843B21]">
+                          {entry.ambiguityReason}
+                        </p>
                       )}
                     </div>
-                    <div className="flex items-center gap-1.5">
+
+                    <div className="flex w-full min-w-0 shrink-0 items-center gap-2 sm:w-auto">
                       {entry?.needsConfirmation && (
                         <button
                           type="button"
                           onClick={() => onConfirmFact(field.id)}
-                          className="rounded border border-[#CBE0DC] bg-[#EAF4F2] px-2 py-1 text-[10.5px] font-medium text-[#0F3D3E] hover:bg-[#D5EBE6]"
+                          className="h-9 rounded-[6px] bg-[#E8B95F] px-2.5 text-[12px] font-semibold whitespace-nowrap text-[#29352E] hover:bg-[#dca845]"
                         >
                           Confirm
                         </button>
                       )}
+
                       {field.type === "boolean" ? (
                         <select
-                          aria-label={field.label}
+                          id={inputId}
+                          name={field.id}
                           value={
                             entry?.value === true
                               ? "true"
@@ -963,24 +1268,27 @@ export function AuditFactsView({
                               : ""
                           }
                           onChange={(e) => {
-                            if (e.target.value !== "") onUpdateFact(field.id, e.target.value === "true");
+                            if (e.target.value !== "") {
+                              onUpdateFact(field.id, e.target.value === "true");
+                            }
                           }}
-                          className="rounded-md border border-[#DCE2E0] bg-white px-2 py-1 text-[11.5px] text-[#11181C]"
+                          className="h-9 w-full rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px]"
                         >
-                          <option value="">Not answered</option>
+                          <option value="">Not answered yet</option>
                           <option value="true">Yes</option>
                           <option value="false">No</option>
                         </select>
                       ) : field.type === "enum" && field.options ? (
                         <select
-                          aria-label={field.label}
+                          id={inputId}
+                          name={field.id}
                           value={entry?.value ? String(entry.value) : ""}
                           onChange={(e) => {
                             if (e.target.value) onUpdateFact(field.id, e.target.value);
                           }}
-                          className="max-w-[180px] rounded-md border border-[#DCE2E0] bg-white px-2 py-1 text-[11.5px] text-[#11181C]"
+                          className="h-9 w-full min-w-0 rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px]"
                         >
-                          <option value="">Not answered</option>
+                          <option value="">Not answered yet</option>
                           {field.options.map((opt) => (
                             <option key={opt.value} value={opt.value}>
                               {opt.label}
@@ -989,15 +1297,19 @@ export function AuditFactsView({
                         </select>
                       ) : (
                         <form
-                          className="flex items-center gap-1"
+                          className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto"
                           onSubmit={(e) => {
                             e.preventDefault();
-                            commitTextOrNumber(field.id, field.type as "string" | "number" | "string_array");
+                            commitTextOrNumber(
+                              field.id,
+                              field.type as "string" | "number" | "string_array"
+                            );
                           }}
                         >
                           <input
+                            id={inputId}
+                            name={field.id}
                             type={field.type === "number" ? "number" : "text"}
-                            aria-label={field.label}
                             value={
                               draftInputs[field.id] !== undefined
                                 ? draftInputs[field.id]
@@ -1006,15 +1318,18 @@ export function AuditFactsView({
                                 : ""
                             }
                             onChange={(e) =>
-                              setDraftInputs((prev) => ({ ...prev, [field.id]: e.target.value }))
+                              setDraftInputs((prev) => ({
+                                ...prev,
+                                [field.id]: e.target.value,
+                              }))
                             }
-                            placeholder={field.unit === "INR" ? "INR amount" : "Enter value"}
-                            className="w-[140px] rounded-md border border-[#DCE2E0] bg-white px-2 py-1 font-mono text-[11.5px] text-[#11181C] focus:border-[#0F3D3E] focus:outline-none"
+                            placeholder={field.unit === "INR" ? "Amount in ₹" : "Add answer"}
+                            className="h-9 w-full min-w-0 flex-1 rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] tabular-nums text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px] sm:flex-none"
                           />
                           {draftInputs[field.id] !== undefined && (
                             <button
                               type="submit"
-                              className="rounded-md bg-[#0F3D3E] px-2 py-1 text-[10.5px] font-medium text-white hover:bg-[#165253]"
+                              className="h-9 rounded-[6px] bg-[#214B3B] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
                             >
                               Save
                             </button>
@@ -1026,39 +1341,44 @@ export function AuditFactsView({
                 );
               })}
             </div>
-          </div>
+          </section>
+        ))}
 
-          <div className="overflow-hidden rounded-xl border border-[#E3E7E6] bg-white xl:col-span-2">
-            <div className="border-b border-[#E3E7E6] bg-[#F8FAF9] px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#687378]">
-              Change History ({auditLog.length})
-            </div>
-            <div className="max-h-[540px] divide-y divide-[#F1F4F3] overflow-y-auto">
-              {auditLog.length === 0 ? (
-                <p className="px-4 py-8 text-center text-[12px] text-[#8B979B]">
-                  No changes recorded yet.
-                </p>
-              ) : (
-                [...auditLog].reverse().map((ev) => (
-                  <div key={ev.id} className="px-4 py-3 text-[12px]">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-medium text-[#0F3D3E]">
-                        {ev.summary}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#8B979B]">
-                        {new Date(ev.timestamp).toLocaleTimeString()}
-                      </span>
-                    </div>
+        {/* Recent changes */}
+        <section className="space-y-2.5">
+          <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
+            Recent changes ({auditLog.length})
+          </h2>
+          <div className="divide-y divide-[#E2DDD0] rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF]">
+            {auditLog.length === 0 ? (
+              <p className="py-8 text-center text-[13px] text-[#6E7872]">
+                Changes you make will show up here.
+              </p>
+            ) : (
+              [...auditLog].reverse().slice(0, 20).map((ev) => (
+                <div
+                  key={ev.id}
+                  className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2.5 text-[12.5px]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <span className="font-medium text-[#29352E]">{ev.summary}</span>
                     {(ev.before || ev.after) && (
-                      <p className="mt-0.5 font-mono text-[10.5px] text-[#687378]">
+                      <span className="ml-2 text-[#5B665F]">
                         {ev.before ?? "—"} → {ev.after ?? "—"}
-                      </p>
+                      </span>
                     )}
                   </div>
-                ))
-              )}
-            </div>
+                  <span className="shrink-0 font-mono text-[11px] text-[#6E7872]">
+                    {new Date(ev.timestamp).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
@@ -1066,10 +1386,12 @@ export function AuditFactsView({
 
 /* ---------------- 5. NEEDS OFFICIAL HELP ---------------- */
 export function EscalationsView({
+  pack,
   lang,
   evaluation,
   onOpenSource,
 }: {
+  pack: JourneyPack;
   lang: "hinglish" | "english";
   evaluation: PathwayEvaluation;
   onOpenSource: (id: string) => void;
@@ -1077,79 +1399,91 @@ export function EscalationsView({
   const triggered = evaluation.escalations.filter((e) => e.triggered);
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 lg:px-8">
+    <div className="h-full overflow-y-auto bg-[#F6F3EB] px-4 py-6 sm:px-8">
       <div className="mx-auto max-w-3xl space-y-5">
-        <div>
-          <h2 className="font-serif text-[21px] font-semibold tracking-tight text-[#11181C]">
+        <div className="space-y-1">
+          <h2 className="font-serif text-[24px] font-medium text-[#29352E]">
             Needs Official Help
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#526063]">
-            Questions we cannot decide automatically — take this ready checklist to the food safety officer or helpdesk.
+          <p className="text-[14px] text-[#5B665F]">
+            Some decisions are safer to confirm directly with your local food safety office. Bring these questions with you.
           </p>
         </div>
 
         {triggered.length === 0 ? (
-          <div className="rounded-xl border border-[#E3E7E6] bg-white p-10 text-center">
-            <CheckCircle2 className="mx-auto h-7 w-7 text-[#0F766E]" />
-            <p className="mt-2.5 text-[13.5px] font-semibold text-[#11181C]">
-              All clear for now
+          <div className="rounded-[10px] border border-[#AABBA8] bg-[#FFFFFF] px-6 py-12 text-center">
+            <AllClearMotif className="mx-auto h-14 w-14" />
+            <p className="mt-3 font-serif text-[20px] font-medium text-[#29352E]">
+              Everything looks straightforward so far
             </p>
-            <p className="mt-1 text-[12.5px] text-[#526063]">
-              If your product needs special review or a paper is missing, it will appear right here.
+            <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5B665F]">
+              If anything needs special confirmation from an officer, we’ll place it calmly right here with ready questions to ask.
             </p>
           </div>
         ) : (
-          triggered.map((esc) => (
-            <div key={esc.def.id} className="rounded-xl border border-[#E3E7E6] bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F4F3] pb-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold",
-                      esc.def.severity === "critical"
-                        ? "bg-[#FEF2F2] text-[#991B1B]"
-                        : "bg-[#FFFBEB] text-[#92400E]"
-                    )}
-                  >
-                    {esc.def.severity === "critical" ? "Action required" : "Check recommended"}
+          <div className="space-y-4">
+            {triggered.map((esc) => (
+              <article
+                key={esc.def.id}
+                className={cn(
+                  "space-y-4 rounded-[10px] border border-l-[5px] bg-[#FFFFFF] p-5 sm:p-6",
+                  esc.def.severity === "critical"
+                    ? "border-[#DFB39E] border-l-[#C87958]"
+                    : "border-[#E8C77D] border-l-[#E8B95F]"
+                )}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <span
+                      className={cn(
+                        "inline-block rounded-[4px] px-2 py-0.5 text-[11px] font-semibold",
+                        esc.def.severity === "critical"
+                          ? "bg-[#F9ECE5] text-[#843B21]"
+                          : "bg-[#FDF3DD] text-[#6D4908]"
+                      )}
+                    >
+                      {esc.def.severity === "critical" ? "! Important check" : "◔ Worth confirming"}
+                    </span>
+                    <h3 className="mt-2 font-serif text-[20px] font-medium text-[#29352E]">
+                      {esc.def.title}
+                    </h3>
+                  </div>
+                  <span className="text-[12.5px] text-[#5B665F]">
+                    Ask: {esc.def.authorityBody}
                   </span>
-                  <h3 className="text-[14px] font-semibold text-[#11181C]">{esc.def.title}</h3>
                 </div>
-                <span className="text-[11.5px] text-[#687378]">
-                  Ask: {esc.def.authorityBody}
-                </span>
-              </div>
 
-              <p className="mt-3 text-[13px] leading-relaxed text-[#3F4E50]">
-                {lang === "hinglish" ? esc.def.reasonHinglish : esc.def.reasonEnglish}
-              </p>
-
-              <div className="mt-4 rounded-lg bg-[#FAF8F3] p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6C6A61]">
-                  What to ask the officer
+                <p className="text-[14px] leading-relaxed text-[#29352E]">
+                  {lang === "hinglish" ? esc.def.reasonHinglish : esc.def.reasonEnglish}
                 </p>
-                <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[12.5px] text-[#11181C]">
-                  {esc.def.questionsForAuthority.map((q, i) => (
-                    <li key={i}>{q}</li>
-                  ))}
-                </ol>
-              </div>
 
-              <div className="mt-3 flex flex-wrap gap-2">
-                {esc.def.sourceIds.map((sid) => (
-                  <button
-                    key={sid}
-                    type="button"
-                    onClick={() => onOpenSource(sid)}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F3D3E] underline decoration-[#B8CECA] underline-offset-2"
-                  >
-                    <BookOpen className="h-3 w-3" />
-                    Read official rule
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))
+                <div className="rounded-[8px] bg-[#F6F3EB] px-4 py-3.5">
+                  <p className="text-[12px] font-semibold text-[#214B3B]">
+                    Questions you can ask the officer
+                  </p>
+                  <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[13.5px] text-[#29352E]">
+                    {esc.def.questionsForAuthority.map((q, i) => (
+                      <li key={i}>{q}</li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {esc.def.sourceIds.map((sid) => (
+                    <button
+                      key={sid}
+                      type="button"
+                      onClick={() => onOpenSource(sid)}
+                      className="inline-flex items-center gap-1 text-[12px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
+                    >
+                      <BookOpen strokeWidth={1.6} className="h-3.5 w-3.5 shrink-0" />
+                      <span>{friendlySourceTitle(pack, sid)}</span>
+                    </button>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </div>
     </div>

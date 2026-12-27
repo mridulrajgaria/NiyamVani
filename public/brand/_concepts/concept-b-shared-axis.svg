@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <!-- Concept B: Architectural Shared-Axis NV — N rises in Deep Forest; shared open V channel sweeps cleanly upward -->
+  <path d="M7 38V10L23.5 38V10" stroke="#214B3B" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="bevel"/>
+  <path d="M23.5 10L32 35L41 10" stroke="#214B3B" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="bevel"/>
+  <path d="M29.5 10L34.5 10" stroke="#C87958" stroke-width="3" stroke-linecap="butt"/>
+</svg>
