@@ -11,6 +11,7 @@ import {
 } from "@/lib/config";
 import { runGeminiTurn } from "@/lib/gemini";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { readJsonWithLimit } from "@/lib/requestGuard";
 import type { FactEntry } from "@/types/pack";
 
 const RequestSchema = z.object({
@@ -43,16 +44,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const contentLength = Number(req.headers.get("content-length") || "0");
-    if (contentLength > MAX_REQUEST_BYTES * 1.4) {
+    const rawRead = await readJsonWithLimit(req, Math.ceil(MAX_REQUEST_BYTES * 1.4));
+    if (!rawRead.ok) {
       return NextResponse.json(
-        { ok: false, error: "Request payload too large (max 8 MB)." },
-        { status: 413 }
+        { ok: false, error: rawRead.error },
+        { status: rawRead.status }
       );
     }
 
-    const rawBody = await req.json();
-    const parsed = RequestSchema.safeParse(rawBody);
+    const parsed = RequestSchema.safeParse(rawRead.data);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const tooBig = issue?.code === "too_big" && issue.path.includes("audioBase64");

@@ -5,12 +5,32 @@ interface BucketEntry {
   resetAt: number;
 }
 
+const MAX_BUCKETS = 5_000;
 const buckets = new Map<string, BucketEntry>();
 
+function pruneExpired(now: number): void {
+  for (const [key, entry] of buckets) {
+    if (now >= entry.resetAt) {
+      buckets.delete(key);
+    }
+  }
+  // Hard cap to prevent unbounded memory growth under rotating IPs
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    buckets.delete(oldestKey);
+  }
+}
+
 export function getClientIp(req: Request): string {
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp.slice(0, 64);
   const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return req.headers.get("x-real-ip")?.trim() || "local";
+  if (fwd) {
+    const parts = fwd.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[0].slice(0, 64);
+  }
+  return "local";
 }
 
 export function checkRateLimit(
@@ -20,6 +40,10 @@ export function checkRateLimit(
   windowMs: number = RATE_LIMIT_WINDOW_MS
 ): { ok: boolean; retryAfterSec: number } {
   const now = Date.now();
+  if (buckets.size >= MAX_BUCKETS) {
+    pruneExpired(now);
+  }
+
   const key = `${namespace}:${ip}`;
   const entry = buckets.get(key);
 

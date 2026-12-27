@@ -9,6 +9,7 @@ import {
 } from "@/lib/config";
 import { runGeminiDocumentExtraction } from "@/lib/gemini";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
+import { readJsonWithLimit, verifyFileMagicBytes } from "@/lib/requestGuard";
 
 const DocRequestSchema = z.object({
   packId: z.string().min(1).max(80).default("fssai-fbo-2026"),
@@ -30,16 +31,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const contentLength = Number(req.headers.get("content-length") || "0");
-    if (contentLength > MAX_REQUEST_BYTES * 1.4) {
+    const rawRead = await readJsonWithLimit(req, Math.ceil(MAX_REQUEST_BYTES * 1.4));
+    if (!rawRead.ok) {
       return NextResponse.json(
-        { ok: false, error: "File exceeds the 8 MB upload limit." },
-        { status: 413 }
+        { ok: false, error: rawRead.error },
+        { status: rawRead.status }
       );
     }
 
-    const rawBody = await req.json();
-    const parsed = DocRequestSchema.safeParse(rawBody);
+    const parsed = DocRequestSchema.safeParse(rawRead.data);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const tooBig = issue?.code === "too_big" && (issue.path.includes("base64Data") || issue.path.includes("textContent"));
@@ -59,6 +59,11 @@ export async function POST(req: Request) {
         },
         { status: 415 }
       );
+    }
+
+    const sigErr = verifyFileMagicBytes(body.base64Data, cleanMime);
+    if (sigErr) {
+      return NextResponse.json({ ok: false, error: sigErr }, { status: 415 });
     }
 
     let pack = getPackById(body.packId);

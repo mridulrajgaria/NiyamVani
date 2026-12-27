@@ -292,7 +292,11 @@ export const JourneyPackSchema = z.object({
       verificationStatus: z.enum(["VERIFIED", "PARTIAL", "UNVERIFIED", "LEGAL_REVIEW_REQUIRED"]).optional(),
       supersedes: z.array(z.string()).optional(),
       supersededBy: z.string().optional(),
-      url: z.string(),
+      url: z
+        .string()
+        .refine((u) => /^https?:\/\//i.test(u.trim()), {
+          message: "Source URL must start with http:// or https://",
+        }),
       excerpt: z.string(),
       legacyNote: z.string().optional(),
     })
