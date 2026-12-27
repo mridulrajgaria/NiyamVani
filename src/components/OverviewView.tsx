@@ -53,23 +53,51 @@ const STARTER_CHIPS_HI = [
   "मैं किराए के किचन से Amazon पर पैकेज्ड नमकीन बेचती हूँ।",
 ];
 
-function humanBusinessType(pack: JourneyPack, entry: FactEntry | undefined): string | null {
+function humanBusinessType(
+  pack: JourneyPack,
+  entry: FactEntry | undefined,
+  isHi: boolean
+): string | null {
   if (!entry || typeof entry.value !== "string") return null;
   const def = pack.factFields.find((f) => f.id === "kind_of_business");
-  return def?.options?.find((o) => o.value === entry.value)?.label ?? entry.value;
+  const opt = def?.options?.find((o) => o.value === entry.value);
+  return opt ? (isHi ? opt.hinglishLabel : opt.label) : entry.value;
 }
 
-function humanTierReason(pack: JourneyPack, reason: string, matched: boolean | "unknown" | undefined): string {
-  if (matched === true) return "Matches the business details you shared.";
-  if (matched === false) return "Doesn’t apply to your current business details.";
+function humanTierReason(
+  pack: JourneyPack,
+  reason: string,
+  matched: boolean | "unknown" | undefined,
+  isHi: boolean
+): string {
+  if (matched === true) {
+    return isHi
+      ? "आपकी दी हुई जानकारी से मेल खाता है।"
+      : "Matches the business details you shared.";
+  }
+  if (matched === false) {
+    return isHi
+      ? "आपकी वर्तमान जानकारी पर लागू नहीं होता।"
+      : "Doesn’t apply to your current business details.";
+  }
   const missMatch = reason.match(/missing:\s*([^)]+)/i);
   if (missMatch) {
     const labels = missMatch[1]
       .split(",")
       .map((s) => s.trim())
-      .map((id) => pack.factFields.find((f) => f.id === id)?.label ?? id.replace(/_/g, " "))
+      .map((id) => {
+        const f = pack.factFields.find((ff) => ff.id === id);
+        return isHi
+          ? f?.hinglishLabel ?? id.replace(/_/g, " ")
+          : f?.label ?? id.replace(/_/g, " ");
+      })
       .join(", ");
-    return `Waiting on one detail: ${labels}.`;
+    return isHi
+      ? `एक जानकारी बाकी है: ${labels}।`
+      : `Waiting on one detail: ${labels}.`;
+  }
+  if (isHi) {
+    return "आपकी एक जानकारी की पुष्टि बाकी है।";
   }
   return reason
     .replace(/deterministically\s*/gi, "")
@@ -92,6 +120,7 @@ export function OverviewView({
   onOpenSource,
   onOpenExport,
 }: OverviewViewProps) {
+  const isHi = lang !== "english";
   const [quickText, setQuickText] = useState("");
   const [showWhyLicence, setShowWhyLicence] = useState(false);
   const pw = evaluation.determinedPathway;
@@ -101,7 +130,7 @@ export function OverviewView({
   const hasAnyFacts = factCount > 0;
   const businessName = facts.business_name?.value ? String(facts.business_name.value) : null;
   const ownerName = facts.owner_name?.value ? String(facts.owner_name.value) : null;
-  const businessType = humanBusinessType(pack, facts.kind_of_business);
+  const businessType = humanBusinessType(pack, facts.kind_of_business, isHi);
   const turnover = facts.annual_turnover_inr
     ? formatFactValue(facts.annual_turnover_inr.value, "INR")
     : null;
@@ -119,7 +148,6 @@ export function OverviewView({
     onSendQuickPrompt(t);
   };
 
-  // Interactive 4-step journey progress derived purely from live state
   const journeySteps: {
     id: NavSection;
     num: number;
@@ -129,7 +157,7 @@ export function OverviewView({
     {
       id: "business",
       num: 1,
-      label: "About you",
+      label: isHi ? "आपके बारे में" : "About you",
       state:
         openConflicts.length > 0 || evaluation.lowConfidenceFacts.length > 0
           ? "pending"
@@ -140,13 +168,13 @@ export function OverviewView({
     {
       id: "requirements",
       num: 2,
-      label: "Your licence",
+      label: isHi ? "आपका लाइसेंस" : "Your licence",
       state: pw ? "done" : hasAnyFacts ? "pending" : "todo",
     },
     {
       id: "documents",
       num: 3,
-      label: "Your papers",
+      label: isHi ? "आपके कागज़" : "Your papers",
       state:
         pw && evaluation.counts.docsRequired > 0 && docsMissing === 0
           ? "done"
@@ -157,17 +185,14 @@ export function OverviewView({
     {
       id: "application",
       num: 4,
-      label: "Practice form",
+      label: isHi ? "अभ्यास फ़ॉर्म" : "Practice form",
       state:
         pw && evaluation.canDraftMockSubmission && docsMissing === 0
           ? "done"
-          : pw && evaluation.canDraftMockSubmission
-          ? "todo"
           : "todo",
     },
   ];
 
-  // Prioritised next three practical actions
   const nextActions: {
     id: string;
     title: string;
@@ -181,9 +206,13 @@ export function OverviewView({
   if (openConflicts.length > 0) {
     nextActions.push({
       id: "conflicts",
-      title: `Pick the right detail for ${openConflicts.length} mismatch${openConflicts.length > 1 ? "es" : ""}`,
-      detail: "Two answers didn't match. Nothing was changed—choose which one is correct.",
-      cta: "Fix now",
+      title: isHi
+        ? `${openConflicts.length} असमान जानकारी में सही चुनें`
+        : `Pick the right detail for ${openConflicts.length} mismatch${openConflicts.length > 1 ? "es" : ""}`,
+      detail: isHi
+        ? "दो उत्तर मेल नहीं खा रहे। कुछ भी बदला नहीं गया — सही विकल्प चुनें।"
+        : "Two answers didn't match. Nothing was changed—choose which one is correct.",
+      cta: isHi ? "अभी सुधारें" : "Fix now",
       tone: "terracotta",
       symbol: "!",
       onClick: () => onNavigate("business"),
@@ -193,9 +222,13 @@ export function OverviewView({
   if (evaluation.lowConfidenceFacts.length > 0) {
     nextActions.push({
       id: "low_conf",
-      title: `Confirm ${evaluation.lowConfidenceFacts.length} unclear detail${evaluation.lowConfidenceFacts.length > 1 ? "s" : ""}`,
-      detail: "We held these back until you tell us they look right.",
-      cta: "Confirm",
+      title: isHi
+        ? `${evaluation.lowConfidenceFacts.length} अस्पष्ट जानकारी की पुष्टि करें`
+        : `Confirm ${evaluation.lowConfidenceFacts.length} unclear detail${evaluation.lowConfidenceFacts.length > 1 ? "s" : ""}`,
+      detail: isHi
+        ? "आपकी पुष्टि तक इन्हें निर्णय से बाहर रखा गया है।"
+        : "We held these back until you tell us they look right.",
+      cta: isHi ? "पुष्टि करें" : "Confirm",
       tone: "mustard",
       symbol: "?",
       onClick: () => onNavigate("business"),
@@ -205,9 +238,11 @@ export function OverviewView({
   if (triggeredEsc.length > 0) {
     nextActions.push({
       id: "escalations",
-      title: `Ask your food safety office about ${triggeredEsc.length} item${triggeredEsc.length > 1 ? "s" : ""}`,
+      title: isHi
+        ? `${triggeredEsc.length} विषय के बारे में अधिकारी से पूछें`
+        : `Ask your food safety office about ${triggeredEsc.length} item${triggeredEsc.length > 1 ? "s" : ""}`,
       detail: triggeredEsc[0].def.title,
-      cta: "See questions",
+      cta: isHi ? "सवाल देखें" : "See questions",
       tone: triggeredEsc.some((e) => e.def.severity === "critical") ? "terracotta" : "mustard",
       symbol: "?",
       onClick: () => onNavigate("help"),
@@ -217,9 +252,11 @@ export function OverviewView({
   if (evaluation.blockers.length > 0) {
     nextActions.push({
       id: "blockers",
-      title: `Arrange ${evaluation.blockers.length} missing item${evaluation.blockers.length > 1 ? "s" : ""}`,
+      title: isHi
+        ? `${evaluation.blockers.length} आवश्यक कागज़ तैयार करें`
+        : `Arrange ${evaluation.blockers.length} missing item${evaluation.blockers.length > 1 ? "s" : ""}`,
       detail: evaluation.blockers.map((b) => b.def.title).join(", "),
-      cta: "See checklist",
+      cta: isHi ? "सूची देखें" : "See checklist",
       tone: "terracotta",
       symbol: "!",
       onClick: () => onNavigate("requirements"),
@@ -229,9 +266,13 @@ export function OverviewView({
   if (pw && docsMissing > 0) {
     nextActions.push({
       id: "docs",
-      title: `Prepare ${docsMissing} paper${docsMissing > 1 ? "s" : ""} for your application`,
-      detail: `${evaluation.counts.docsUploaded} of ${evaluation.counts.docsRequired} required papers are already marked ready.`,
-      cta: "Open papers",
+      title: isHi
+        ? `आवेदन के लिए ${docsMissing} कागज़ तैयार करें`
+        : `Prepare ${docsMissing} paper${docsMissing > 1 ? "s" : ""} for your application`,
+      detail: isHi
+        ? `${evaluation.counts.docsRequired} में से ${evaluation.counts.docsUploaded} आवश्यक कागज़ तैयार चिह्नित हैं।`
+        : `${evaluation.counts.docsUploaded} of ${evaluation.counts.docsRequired} required papers are already marked ready.`,
+      cta: isHi ? "कागज़ खोलें" : "Open papers",
       tone: "forest",
       symbol: "→",
       onClick: () => onNavigate("documents"),
@@ -241,9 +282,11 @@ export function OverviewView({
   if (pw && evaluation.canDraftMockSubmission) {
     nextActions.push({
       id: "preview",
-      title: "Check your practice application",
-      detail: `Ready to print and review for ${pw.formName} before visiting the portal.`,
-      cta: "Open draft",
+      title: isHi ? "अपने अभ्यास आवेदन की जाँच करें" : "Check your practice application",
+      detail: isHi
+        ? `पोर्टल पर जाने से पहले ${pw.formName} के लिए ड्राफ्ट देखें और प्रिंट करें।`
+        : `Ready to print and review for ${pw.formName} before visiting the portal.`,
+      cta: isHi ? "ड्राफ्ट देखें" : "Open draft",
       tone: "sage",
       symbol: "✓",
       onClick: () => onNavigate("application"),
@@ -252,27 +295,28 @@ export function OverviewView({
 
   const topThreeActions = nextActions.slice(0, 3);
 
-  // Fresh onboarding home (warm, editorial, distinctly Indian, zero AI SaaS slop)
+  // Fresh onboarding home
   if (!hasAnyFacts) {
     return (
       <div className="h-full overflow-y-auto bg-[#F6F3EB]">
         <div className="mx-auto max-w-[960px] px-4 py-7 sm:px-8 sm:py-10">
-          {/* Hero block on crisp white surface anchored by Forest green spine */}
           <section className="grid grid-cols-1 overflow-hidden rounded-[12px] border border-[#E2DDD0] bg-[#FFFFFF] md:grid-cols-12">
             <div className="flex flex-col justify-center border-t-[4px] border-t-[#214B3B] p-6 sm:p-9 md:col-span-7 md:border-l-[5px] md:border-t-0 md:border-l-[#214B3B]">
               <div className="mb-4 flex items-center gap-2.5">
                 <SpiceJarMotif className="h-10 w-10 shrink-0" />
                 <span className="text-[12px] font-medium text-[#843B21]">
-                  Made for Indian kitchens, bakeries &amp; food brands
+                  {isHi
+                    ? "भारतीय होम किचन, बेकरी और फ़ूड ब्रांड के लिए"
+                    : "Made for Indian kitchens, bakeries & food brands"}
                 </span>
               </div>
-              <h1 className="font-serif text-[30px] font-medium leading-[1.16] tracking-[-0.015em] text-[#29352E] sm:text-[38px]">
-                {lang === "hinglish"
+              <h1 className="font-serif text-[30px] font-medium leading-[1.2] tracking-[-0.015em] text-[#29352E] sm:text-[38px]">
+                {isHi
                   ? "अपने फ़ूड बिज़नेस के लिए सही लाइसेंस समझें।"
                   : "Know exactly which food licence you need."}
               </h1>
               <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#5B665F]">
-                {lang === "hinglish"
+                {isHi
                   ? "आसान भाषा में बताएँ आप क्या बनाते या बेचते हैं। हम बताएँगे कौन-सा FSSAI लाइसेंस लगता है, कौन-से कागज़ चाहिए, और अगला कदम क्या है।"
                   : "Tell us what food you make or sell, in plain English or Hindi. We’ll show which FSSAI licence fits, which papers to arrange, and what to do next."}
               </p>
@@ -283,7 +327,7 @@ export function OverviewView({
                   onClick={onOpenHelpDesk}
                   className="inline-flex h-11 items-center gap-2 rounded-[8px] bg-[#214B3B] px-5 text-[13.5px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]"
                 >
-                  {lang === "hinglish" ? "मेरा आकलन शुरू करें" : "Start my assessment"}
+                  {isHi ? "मेरा आकलन शुरू करें" : "Start my assessment"}
                   <ArrowRight className="h-4 w-4" />
                 </button>
                 <button
@@ -291,7 +335,7 @@ export function OverviewView({
                   onClick={() => onNavigate("business")}
                   className="inline-flex h-11 items-center rounded-[8px] border border-[#CFC8B8] bg-[#F6F3EB] px-4 text-[13.5px] font-medium text-[#29352E] transition hover:bg-[#DCE5D9]/70"
                 >
-                  {lang === "hinglish" ? "विवरण खुद भरें" : "Fill details myself"}
+                  {isHi ? "विवरण खुद भरें" : "Fill details myself"}
                 </button>
               </div>
             </div>
@@ -299,24 +343,27 @@ export function OverviewView({
             <div className="relative min-h-[220px] bg-[#DCE5D9]/30 md:col-span-5">
               <img
                 src="/images/hero-msme-owner.jpg"
-                alt="Woman running a homemade snack business packing pouches in her bright kitchen"
+                alt={
+                  isHi
+                    ? "अपने किचन में स्नैक्स पैक करती हुई फ़ूड बिज़नेस संचालिका"
+                    : "Woman running a homemade snack business packing pouches in her bright kitchen"
+                }
                 className="h-full w-full object-cover object-top"
               />
             </div>
           </section>
 
-          {/* Interactive quick-start sentence + suggested chips */}
           <section className="mt-7 rounded-[12px] border border-[#E8C77D] bg-[#FDF3DD] p-5 sm:p-6">
             <label
               htmlFor="overview-quick-input"
               className="font-serif text-[19px] font-medium text-[#29352E]"
             >
-              {lang === "hinglish"
+              {isHi
                 ? "अपने फ़ूड बिज़नेस के बारे में एक वाक्य में बताएँ"
                 : "Tell us about your food business in one sentence"}
             </label>
             <p className="mt-0.5 text-[13px] text-[#6D4908]">
-              {lang === "hinglish"
+              {isHi
                 ? "लिखें, नीचे दिया उदाहरण चुनें, या सहायता डेस्क पर माइक से बोलें।"
                 : "Type, tap an example below, or use the microphone on Help Desk."}
             </p>
@@ -331,7 +378,7 @@ export function OverviewView({
                 value={quickText}
                 onChange={(e) => setQuickText(e.target.value)}
                 placeholder={
-                  lang === "hinglish"
+                  isHi
                     ? "उदाहरण: मेरा नाम कविता है। मैं जयपुर में घर से नमकीन बनाती हूँ।"
                     : "Example: My name is Kavita. I make homemade snacks in Jaipur."
                 }
@@ -342,22 +389,22 @@ export function OverviewView({
                 disabled={!quickText.trim()}
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-[#214B3B] px-5 text-[13.5px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C] disabled:opacity-40"
               >
-                {lang === "hinglish" ? "आगे बढ़ें" : "Continue"}
+                {isHi ? "आगे बढ़ें" : "Continue"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
                 onClick={onOpenHelpDesk}
-                aria-label="Speak using microphone"
+                aria-label={isHi ? "माइक से बोलें" : "Speak using microphone"}
                 className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 text-[13px] font-medium text-[#214B3B] transition hover:bg-[#DCE5D9]/50"
               >
                 <Mic strokeWidth={1.7} className="h-4 w-4" />
-                <span className="sm:hidden">{lang === "hinglish" ? "बोलकर बताएँ" : "Speak instead"}</span>
+                <span className="sm:hidden">{isHi ? "बोलकर बताएँ" : "Speak instead"}</span>
               </button>
             </form>
 
             <div className="mt-3 flex flex-wrap gap-2">
-              {(lang === "hinglish" ? STARTER_CHIPS_HI : STARTER_CHIPS_EN).map((chip) => (
+              {(isHi ? STARTER_CHIPS_HI : STARTER_CHIPS_EN).map((chip) => (
                 <button
                   key={chip}
                   type="button"
@@ -370,52 +417,54 @@ export function OverviewView({
             </div>
           </section>
 
-          {/* Simple 3-part explanation using differentiated color markers */}
           <section className="mt-8 grid grid-cols-1 gap-6 border-b border-[#E2DDD0] pb-8 sm:grid-cols-3">
             <div className="border-t-2 border-[#214B3B] pt-3">
               <p className="text-[12px] font-semibold text-[#214B3B]">
-                {lang === "hinglish" ? "1 · बताएँ आप क्या बनाते हैं" : "1 · Share what you make"}
+                {isHi ? "1 · बताएँ आप क्या बनाते हैं" : "1 · Share what you make"}
               </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                {lang === "hinglish"
+                {isHi
                   ? "हिंदी या English में बोलकर या लिखकर बताएँ। आप कोई पुराना कागज़ या लेबल फ़ोटो भी अपलोड कर सकते हैं।"
                   : "Speak or type naturally in English or Hindi. You can also upload an existing paper or product label."}
               </p>
             </div>
             <div className="border-t-2 border-[#E8B95F] pt-3">
               <p className="text-[12px] font-semibold text-[#6D4908]">
-                {lang === "hinglish" ? "2 · समझें क्या लागू होता है" : "2 · Understand what applies"}
+                {isHi ? "2 · समझें क्या लागू होता है" : "2 · Understand what applies"}
               </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                {lang === "hinglish"
+                {isHi
                   ? "हम हर ज़रूरत को सरल भाषा में समझाते हैं और कोई बात अधूरी हो तो एक छोटा सवाल पूछते हैं।"
                   : "We explain every requirement in plain language and ask one simple question when anything is unclear."}
               </p>
             </div>
             <div className="border-t-2 border-[#C87958] pt-3">
               <p className="text-[12px] font-semibold text-[#843B21]">
-                {lang === "hinglish" ? "3 · आवेदन से पहले तैयार हों" : "3 · Get ready before applying"}
+                {isHi ? "3 · आवेदन से पहले तैयार हों" : "3 · Get ready before applying"}
               </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#5B665F]">
-                {lang === "hinglish"
+                {isHi
                   ? "अपने कागज़ पूरे करें, अंतर सुधारें, और FoSCoS पोर्टल पर जाने से पहले साफ़ ड्राफ्ट प्रिंट करें।"
                   : "Tick off your papers, fix any mismatches, and print a clear practice draft before visiting FoSCoS."}
               </p>
             </div>
           </section>
 
-          {/* Quiet sample entry */}
           {activeScenario?.steps[0] && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-5 text-[13.5px]">
               <p className="text-[#5B665F]">
-                Just exploring? Walk through a real Jaipur homemade-snack example.
+                {isHi
+                  ? "पहले देखना चाहते हैं? जयपुर के एक घर के नमकीन व्यवसाय का उदाहरण आज़माएँ।"
+                  : "Just exploring? Walk through a real Jaipur homemade-snack example."}
               </p>
               <button
                 type="button"
                 onClick={() => onRunScenarioStep(activeScenario, activeScenario.steps[0])}
                 className="inline-flex items-center gap-1 font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 transition hover:decoration-[#214B3B]"
               >
-                Try {activeScenario.initialBusinessName}
+                {isHi
+                  ? `${activeScenario.initialBusinessName} आज़माएँ`
+                  : `Try ${activeScenario.initialBusinessName}`}
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
@@ -425,7 +474,7 @@ export function OverviewView({
     );
   }
 
-  // Populated Business Home (Direction A: Marigold Ledger)
+  // Populated Business Home
   const heroBorderCls =
     evaluation.pathwayConfidence === "escalated"
       ? "border-l-[#C87958]"
@@ -435,19 +484,34 @@ export function OverviewView({
 
   const statusPill =
     evaluation.pathwayConfidence === "confirmed"
-      ? { label: "Clear match for your business", cls: "bg-[#DCE5D9] text-[#214B3B]", glyph: "✓" }
+      ? {
+          label: isHi ? "आपके व्यवसाय से स्पष्ट मिलान" : "Clear match for your business",
+          cls: "bg-[#DCE5D9] text-[#214B3B]",
+          glyph: "✓",
+        }
       : evaluation.pathwayConfidence === "provisional"
-      ? { label: "Likely match — a few details left", cls: "bg-[#FDF3DD] text-[#6D4908]", glyph: "◔" }
+      ? {
+          label: isHi ? "संभावित मिलान — कुछ विवरण बाकी" : "Likely match — a few details left",
+          cls: "bg-[#FDF3DD] text-[#6D4908]",
+          glyph: "◔",
+        }
       : evaluation.pathwayConfidence === "escalated"
-      ? { label: "Worth checking with an officer first", cls: "bg-[#F9ECE5] text-[#843B21]", glyph: "!" }
-      : { label: "Just a few details left", cls: "bg-[#FDF3DD] text-[#6D4908]", glyph: "?" };
+      ? {
+          label: isHi ? "पहले अधिकारी से पुष्टि करना बेहतर होगा" : "Worth checking with an officer first",
+          cls: "bg-[#F9ECE5] text-[#843B21]",
+          glyph: "!",
+        }
+      : {
+          label: isHi ? "बस कुछ विवरण बाकी हैं" : "Just a few details left",
+          cls: "bg-[#FDF3DD] text-[#6D4908]",
+          glyph: "?",
+        };
 
   return (
     <div className="h-full overflow-y-auto bg-[#F6F3EB]">
       <div className="mx-auto max-w-[960px] space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-        {/* Interactive Progress Journey */}
         <nav
-          aria-label="Your preparation progress"
+          aria-label={isHi ? "आपकी तैयारी की प्रगति" : "Your preparation progress"}
           className="grid grid-cols-2 gap-2 sm:grid-cols-4"
         >
           {journeySteps.map((st) => (
@@ -474,27 +538,29 @@ export function OverviewView({
           ))}
         </nav>
 
-        {/* Identity Strip with editorial photograph */}
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <img
               src="/images/hero-msme-owner.jpg"
-              alt="Food business owner preparing snack packets"
+              alt={isHi ? "स्नैक्स पैक करती फ़ूड बिज़नेस संचालिका" : "Food business owner preparing snack packets"}
               className="hidden h-[72px] w-[104px] shrink-0 rounded-[8px] border border-[#E2DDD0] object-cover object-top sm:block"
             />
             <div className="min-w-0">
               <h1 className="truncate font-serif text-[28px] font-medium leading-tight tracking-[-0.015em] text-[#29352E] sm:text-[32px]">
-                {businessName ?? "Your food business"}
+                {businessName ?? (isHi ? "आपका फ़ूड बिज़नेस" : "Your food business")}
               </h1>
               <p className="mt-1 text-[13.5px] text-[#5B665F]">
                 {[
                   ownerName ? ownerName : null,
                   businessType,
                   location,
-                  turnover ? `${turnover} / year` : null,
+                  turnover ? (isHi ? `${turnover} / वर्ष` : `${turnover} / year`) : null,
                 ]
                   .filter(Boolean)
-                  .join(" · ") || "Add a few details to personalize your guidance."}
+                  .join(" · ") ||
+                  (isHi
+                    ? "अपनी गाइड को सटीक बनाने के लिए कुछ जानकारी जोड़ें।"
+                    : "Add a few details to personalize your guidance.")}
               </p>
             </div>
           </div>
@@ -503,11 +569,10 @@ export function OverviewView({
             onClick={() => onNavigate("business")}
             className="shrink-0 text-[13px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
           >
-            Edit my details
+            {isHi ? "अपना विवरण बदलें" : "Edit my details"}
           </button>
         </header>
 
-        {/* Focused White Licence Recommendation Card */}
         <section
           className={cn(
             "animate-reveal rounded-[10px] border border-[#E2DDD0] border-l-[5px] bg-[#FFFFFF] p-5 sm:p-7",
@@ -529,30 +594,43 @@ export function OverviewView({
               <h2 className="mt-3 font-serif text-[26px] font-medium leading-snug text-[#29352E] sm:text-[30px]">
                 {pw
                   ? pw.label
+                  : isHi
+                  ? "सही लाइसेंस बताने के लिए बस कुछ विवरण बाकी हैं।"
                   : "Just a few details left before we can recommend your licence."}
               </h2>
               <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-[#5B665F]">
                 {pw
-                  ? (lang === "hinglish" ? pw.summaryHinglish : pw.summaryEnglish).replace(
-                      /\*\*/g,
-                      ""
-                    )
+                  ? (isHi ? pw.summaryHinglish : pw.summaryEnglish).replace(/\*\*/g, "")
+                  : isHi
+                  ? "कोई ज़रूरी जानकारी अधूरी हो तो हम अंदाज़ा नहीं लगाते। सही मिलान देखने के लिए नीचे दिए सवाल का उत्तर दें।"
                   : "We won’t guess when something important is missing. Answer the highlighted question below to see your exact match."}
               </p>
 
-              {/* Before / After Change Summary in warm Terracotta */}
               {lastDiff && lastDiff.fromPathwayId !== lastDiff.toPathwayId && (
                 <div className="mt-4 flex items-start gap-2.5 rounded-[6px] border-l-[3px] border-[#C87958] bg-[#F9ECE5] px-3.5 py-2.5 text-[13px] text-[#843B21]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
-                    <strong>Updated after your last change:</strong> moved from{" "}
-                    <strong>{lastDiff.fromPathwayLabel}</strong> to{" "}
-                    <strong>{lastDiff.toPathwayLabel}</strong>
-                    {lastDiff.newlyRequiredDocs.length > 0 &&
-                      ` (${lastDiff.newlyRequiredDocs.length} new paper${
-                        lastDiff.newlyRequiredDocs.length > 1 ? "s" : ""
-                      } added)`}
-                    .
+                    {isHi ? (
+                      <>
+                        <strong>आपके पिछले बदलाव के बाद अपडेट हुआ:</strong>{" "}
+                        <strong>{lastDiff.fromPathwayLabel}</strong> से{" "}
+                        <strong>{lastDiff.toPathwayLabel}</strong>
+                        {lastDiff.newlyRequiredDocs.length > 0 &&
+                          ` (${lastDiff.newlyRequiredDocs.length} नए कागज़ जुड़े)`}
+                        ।
+                      </>
+                    ) : (
+                      <>
+                        <strong>Updated after your last change:</strong> moved from{" "}
+                        <strong>{lastDiff.fromPathwayLabel}</strong> to{" "}
+                        <strong>{lastDiff.toPathwayLabel}</strong>
+                        {lastDiff.newlyRequiredDocs.length > 0 &&
+                          ` (${lastDiff.newlyRequiredDocs.length} new paper${
+                            lastDiff.newlyRequiredDocs.length > 1 ? "s" : ""
+                          } added)`}
+                        .
+                      </>
+                    )}
                   </span>
                 </div>
               )}
@@ -563,7 +641,7 @@ export function OverviewView({
                   onClick={() => onNavigate("requirements")}
                   className="inline-flex h-10 items-center gap-1.5 rounded-[7px] bg-[#214B3B] px-4 font-medium text-[#FFFFFF] transition hover:bg-[#18382C]"
                 >
-                  See what you need
+                  {isHi ? "देखें क्या ज़रूरी है" : "See what you need"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
                 <button
@@ -576,7 +654,7 @@ export function OverviewView({
                   ) : (
                     <ChevronDown className="h-3.5 w-3.5" />
                   )}
-                  Why this licence?
+                  {isHi ? "यह लाइसेंस क्यों?" : "Why this licence?"}
                 </button>
                 {pw?.sourceIds[0] && (
                   <button
@@ -585,18 +663,17 @@ export function OverviewView({
                     className="inline-flex items-center gap-1 text-[#5B665F] hover:text-[#214B3B]"
                   >
                     <BookOpen strokeWidth={1.6} className="h-3.5 w-3.5" />
-                    Read rule
+                    {isHi ? "नियम पढ़ें" : "Read rule"}
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Readiness meter */}
             <div className="flex flex-col justify-between gap-4 border-t border-[#E2DDD0] pt-5 md:col-span-5 md:border-l md:border-t-0 md:pl-7 md:pt-0">
               <div>
                 <div className="flex items-baseline justify-between">
                   <span className="text-[12.5px] font-medium text-[#5B665F]">
-                    How ready are you?
+                    {isHi ? "आपकी तैयारी कितनी है?" : "How ready are you?"}
                   </span>
                   <span className="font-serif text-[26px] font-medium tabular-nums text-[#214B3B]">
                     {evaluation.readinessScore}%
@@ -616,27 +693,38 @@ export function OverviewView({
                   />
                 </div>
                 <p className="mt-2 text-[12.5px] text-[#5B665F]">
-                  {evaluation.counts.docsUploaded} of {evaluation.counts.docsRequired} papers marked ready
-                  {evaluation.blockers.length > 0
-                    ? ` · ${evaluation.blockers.length} item${evaluation.blockers.length > 1 ? "s" : ""} still missing`
-                    : ""}
+                  {isHi
+                    ? `${evaluation.counts.docsRequired} में से ${evaluation.counts.docsUploaded} कागज़ तैयार`
+                    : `${evaluation.counts.docsUploaded} of ${evaluation.counts.docsRequired} papers marked ready`}
+                  {evaluation.blockers.length > 0 &&
+                    (isHi
+                      ? ` · ${evaluation.blockers.length} आइटम बाकी`
+                      : ` · ${evaluation.blockers.length} item${
+                          evaluation.blockers.length > 1 ? "s" : ""
+                        } still missing`)}
                 </p>
               </div>
 
               {pw && (
                 <dl className="divide-y divide-[#E2DDD0]/80 border-t border-[#E2DDD0] text-[12.5px]">
                   <div className="flex justify-between gap-3 py-2">
-                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">Application form</dt>
+                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">
+                      {isHi ? "आवेदन फ़ॉर्म" : "Application form"}
+                    </dt>
                     <dd className="text-right font-medium text-[#29352E]">{pw.formName}</dd>
                   </div>
                   <div className="flex justify-between gap-3 py-2">
-                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">Typical fee</dt>
+                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">
+                      {isHi ? "सामान्य शुल्क" : "Typical fee"}
+                    </dt>
                     <dd className="text-right font-medium tabular-nums text-[#29352E]">
                       {pw.feeGuide.split("(")[0].trim()}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3 py-2">
-                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">Validity</dt>
+                    <dt className="shrink-0 whitespace-nowrap text-[#6E7872]">
+                      {isHi ? "वैधता" : "Validity"}
+                    </dt>
                     <dd className="text-right font-medium text-[#29352E]">
                       {pw.validity.split("(")[0].trim()}
                     </dd>
@@ -646,11 +734,12 @@ export function OverviewView({
             </div>
           </div>
 
-          {/* Interactive Expandable "Why this licence?" Explainer */}
           {showWhyLicence && (
             <div className="animate-reveal mt-6 border-t border-[#E2DDD0] pt-5">
               <p className="text-[13px] font-semibold text-[#29352E]">
-                How we checked each licence option for you
+                {isHi
+                  ? "हमने आपके लिए हर लाइसेंस विकल्प कैसे जाँचा"
+                  : "How we checked each licence option for you"}
               </p>
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {evaluation.pathwayTrace.map((t) => {
@@ -679,11 +768,21 @@ export function OverviewView({
                               : "text-[#6E7872]"
                           )}
                         >
-                          {selected ? "✓ Match" : t.result === false ? "— No" : "? Check"}
+                          {selected
+                            ? isHi
+                              ? "✓ मिलान"
+                              : "✓ Match"
+                            : t.result === false
+                            ? isHi
+                              ? "— नहीं"
+                              : "— No"
+                            : isHi
+                            ? "? जाँचें"
+                            : "? Check"}
                         </span>
                       </div>
                       <p className="mt-1 text-[12px] leading-snug text-[#5B665F]">
-                        {humanTierReason(pack, t.matchedReason, t.result)}
+                        {humanTierReason(pack, t.matchedReason, t.result, isHi)}
                       </p>
                     </div>
                   );
@@ -693,7 +792,6 @@ export function OverviewView({
           )}
         </section>
 
-        {/* Interactive Mustard Pending Question Card */}
         {evaluation.nextQuestion && (
           <section className="animate-reveal rounded-[10px] border border-[#E8C77D] border-l-[5px] border-l-[#E8B95F] bg-[#FDF3DD] p-5">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -701,10 +799,10 @@ export function OverviewView({
                 <CircleHelp className="mt-0.5 h-5 w-5 shrink-0 text-[#6D4908]" />
                 <div>
                   <p className="text-[12px] font-semibold text-[#6D4908]">
-                    Let’s check one quick detail
+                    {isHi ? "आइए एक छोटी जानकारी जाँचें" : "Let’s check one quick detail"}
                   </p>
                   <p className="mt-1 text-[14.5px] font-medium text-[#29352E]">
-                    {lang === "hinglish"
+                    {isHi
                       ? evaluation.nextQuestion.questionHinglish
                       : evaluation.nextQuestion.questionEnglish}
                   </p>
@@ -718,14 +816,14 @@ export function OverviewView({
                     onClick={() => onUpdateFact(evaluation.nextQuestion!.id, true)}
                     className="inline-flex h-9 items-center rounded-[7px] bg-[#214B3B] px-4 text-[13px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]"
                   >
-                    {lang === "hinglish" ? "हाँ" : "Yes"}
+                    {isHi ? "हाँ" : "Yes"}
                   </button>
                   <button
                     type="button"
                     onClick={() => onUpdateFact(evaluation.nextQuestion!.id, false)}
                     className="h-9 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-4 text-[13px] font-medium text-[#29352E] transition hover:bg-[#F6F3EB]"
                   >
-                    {lang === "hinglish" ? "नहीं" : "No"}
+                    {isHi ? "नहीं" : "No"}
                   </button>
                 </div>
               ) : (
@@ -734,7 +832,7 @@ export function OverviewView({
                   onClick={() => onNavigate("business")}
                   className="ml-8 inline-flex h-9 shrink-0 items-center gap-1 self-start rounded-[7px] bg-[#214B3B] px-3.5 text-[12.5px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C] sm:ml-0 sm:self-auto"
                 >
-                  Answer this
+                  {isHi ? "उत्तर दें" : "Answer this"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -742,32 +840,49 @@ export function OverviewView({
           </section>
         )}
 
-        {/* Next Three Practical Actions */}
         <section>
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="font-serif text-[21px] font-medium text-[#29352E]">
-              Your next {topThreeActions.length === 1 ? "step" : `${topThreeActions.length} steps`}
+              {isHi
+                ? `आपके अगले ${topThreeActions.length} कदम`
+                : `Your next ${topThreeActions.length === 1 ? "step" : `${topThreeActions.length} steps`}`}
             </h2>
             <button
               type="button"
               onClick={() => onOpenExport("draft")}
               className="text-[12.5px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4"
             >
-              Preview printable draft
+              {isHi ? "प्रिंट योग्य ड्राफ्ट देखें" : "Preview printable draft"}
             </button>
           </div>
 
           {topThreeActions.length === 0 ? (
             <div className="rounded-[10px] border border-[#AABBA8] bg-[#DCE5D9]/60 p-5 text-[14px] text-[#214B3B]">
-              ✓ Everything looks ready for review. Open your{" "}
-              <button
-                type="button"
-                onClick={() => onNavigate("application")}
-                className="font-semibold underline underline-offset-4"
-              >
-                application preview
-              </button>{" "}
-              before visiting the official portal.
+              {isHi ? (
+                <>
+                  ✓ समीक्षा के लिए सब तैयार दिख रहा है। आधिकारिक पोर्टल पर जाने से पहले अपना{" "}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("application")}
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    आवेदन पूर्वावलोकन
+                  </button>{" "}
+                  देख लें।
+                </>
+              ) : (
+                <>
+                  ✓ Everything looks ready for review. Open your{" "}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("application")}
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    application preview
+                  </button>{" "}
+                  before visiting the official portal.
+                </>
+              )}
             </div>
           ) : (
             <div className="space-y-2.5">
@@ -808,18 +923,19 @@ export function OverviewView({
           )}
         </section>
 
-        {/* Quick Update Strip */}
         <section className="border-t border-[#E2DDD0] pt-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-serif text-[18px] font-medium text-[#29352E]">
-              Want to update something or ask a question?
+              {isHi
+                ? "कोई जानकारी बदलनी है या सवाल पूछना है?"
+                : "Want to update something or ask a question?"}
             </h2>
             <button
               type="button"
               onClick={onOpenHelpDesk}
               className="text-[12.5px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4"
             >
-              Open Help Desk
+              {isHi ? "सहायता डेस्क खोलें" : "Open Help Desk"}
             </button>
           </div>
           <form onSubmit={handleQuickSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -830,7 +946,7 @@ export function OverviewView({
               value={quickText}
               onChange={(e) => setQuickText(e.target.value)}
               placeholder={
-                lang === "hinglish"
+                isHi
                   ? "उदाहरण: मेरा किचन किराए पर है और अभी NOC नहीं है…"
                   : "Example: My kitchen is rented and I don’t have the landlord letter yet…"
               }
@@ -841,7 +957,7 @@ export function OverviewView({
               disabled={!quickText.trim()}
               className="inline-flex h-10 shrink-0 items-center justify-center rounded-[7px] bg-[#214B3B] px-4 text-[13px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C] disabled:opacity-40"
             >
-              Ask advisor
+              {isHi ? "सहायक से पूछें" : "Ask advisor"}
             </button>
           </form>
         </section>

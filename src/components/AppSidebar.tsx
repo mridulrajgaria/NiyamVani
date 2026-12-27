@@ -208,7 +208,7 @@ export function AppSidebar({
             htmlFor={isDrawer ? "mobile-guide-select" : "desktop-guide-select"}
             className="block px-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#76817A]"
           >
-            Guide
+            {isHi ? "गाइड" : "Guide"}
           </label>
           <select
             id={isDrawer ? "mobile-guide-select" : "desktop-guide-select"}
@@ -222,15 +222,19 @@ export function AppSidebar({
             {packs.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.id === "fssai-fbo-2026"
-                  ? "Food Business (FSSAI)"
+                  ? isHi
+                    ? "खाद्य व्यवसाय (FSSAI)"
+                    : "Food Business (FSSAI)"
                   : p.id === "udyam-msme-ref"
-                  ? "MSME Udyam Check"
+                  ? isHi
+                    ? "MSME उद्यम जाँच"
+                    : "MSME Udyam Check"
                   : p.title.slice(0, 26)}
               </option>
             ))}
           </select>
           <p className="mt-1.5 px-1 text-[11px] text-[#76817A]">
-            Effective {activePack.effectiveDate}
+            {isHi ? `लागू: ${activePack.effectiveDate}` : `Effective ${activePack.effectiveDate}`}
           </p>
         </div>
 
@@ -238,7 +242,7 @@ export function AppSidebar({
         {isDrawer && onChangeLang && (
           <div className="mt-5 border-t border-[#E4DFD3] px-2 pt-4 md:hidden">
             <p className="px-1 text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#76817A]">
-              Language
+              {isHi ? "भाषा" : "Language"}
             </p>
             <div className="mt-2 flex gap-4 px-1 text-[13px]">
               {(["hinglish", "english"] as const).map((option) => (
@@ -272,7 +276,7 @@ export function AppSidebar({
           className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E]"
         >
           <BarChart2 strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
-          Quality & Reports
+          {isHi ? "गुणवत्ता और रिपोर्ट" : "Quality & Reports"}
         </button>
 
         {!isDrawer && (
@@ -298,7 +302,7 @@ export function AppSidebar({
           className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E]"
         >
           <Upload strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
-          Load another guide
+          {isHi ? "दूसरी गाइड लोड करें" : "Load another guide"}
         </button>
 
         {isDrawer && onToggleTts && (
@@ -312,7 +316,13 @@ export function AppSidebar({
             ) : (
               <VolumeX strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
             )}
-            {ttsEnabled ? "Spoken replies: ON" : "Spoken replies: OFF"}
+            {ttsEnabled
+              ? isHi
+                ? "बोलकर उत्तर: चालू"
+                : "Spoken replies: ON"
+              : isHi
+              ? "बोलकर उत्तर: बंद"
+              : "Spoken replies: OFF"}
           </button>
         )}
 
@@ -326,7 +336,7 @@ export function AppSidebar({
             className="flex min-h-[34px] w-full items-center gap-2.5 rounded-[6px] px-3 py-1.5 text-[#5C6860] transition hover:bg-[#E4DFD3]/45 hover:text-[#29352E] sm:hidden"
           >
             <RotateCcw strokeWidth={1.6} className="h-3.5 w-3.5 text-[#76817A]" />
-            Start over
+            {isHi ? "फिर से शुरू करें" : "Start over"}
           </button>
         )}
 

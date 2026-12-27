@@ -65,15 +65,17 @@ function friendlySourceLabel(title: string, fallbackId: string): string {
   return cleaned.length > 38 ? `${cleaned.slice(0, 36).trim()}…` : cleaned || fallbackId;
 }
 
-function shortStepLabel(label: string): string {
-  return label
+function shortStepLabel(label: string, isHi: boolean): string {
+  const clean = label
     .replace(/^\d+\.\s*/, "")
     .split("→")[0]
-    .replace("Hinglish Voice Intake", "Voice intake")
-    .replace("Missing Info & Unmet Prerequisite", "Missing papers")
-    .replace("Ambiguous Fact + Doc Conflict", "Doc mismatch")
-    .replace("Out-of-Authority Escalation", "Officer help")
+    .replace("Hinglish Voice Intake", isHi ? "आवाज़ इनपुट" : "Voice intake")
+    .replace("Fact Change", isHi ? "बदलाव" : "Fact Change")
+    .replace("Missing Info & Unmet Prerequisite", isHi ? "बाकी कागज़" : "Missing papers")
+    .replace("Ambiguous Fact + Doc Conflict", isHi ? "अंतर जाँच" : "Doc mismatch")
+    .replace("Out-of-Authority Escalation", isHi ? "अधिकारी सहायता" : "Officer help")
     .trim();
+  return clean;
 }
 
 export function IntakeView({
@@ -110,6 +112,7 @@ export function IntakeView({
   const docInputRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
+  const isHi = lang !== "english";
   const activeScenario = pack.scenarios[activeScenarioIdx] ?? pack.scenarios[0];
 
   useEffect(() => {
@@ -254,11 +257,18 @@ export function IntakeView({
                   )}
                 />
                 <span className="truncate">
-                  Try sample story: {activeScenario.title.replace(/^Full \d+-Scene Winning Demo:\s*/i, "")}
+                  {isHi ? "उदाहरण कहानी: " : "Try sample story: "}
+                  {activeScenario.title.replace(/^Full \d+-Scene Winning Demo:\s*/i, "")}
                 </span>
               </button>
               <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-[#214B3B]">
-                {demoMode === "scripted" ? "Guided mode" : "Live mode"}
+                {demoMode === "scripted"
+                  ? isHi
+                    ? "निर्देशित मोड"
+                    : "Guided mode"
+                  : isHi
+                  ? "लाइव मोड"
+                  : "Live mode"}
               </span>
             </div>
 
@@ -275,7 +285,7 @@ export function IntakeView({
                         : "text-[#6E7872] hover:text-[#29352E]"
                     )}
                   >
-                    Guided
+                      {isHi ? "निर्देशित" : "Guided"}
                   </button>
                   <button
                     type="button"
@@ -287,7 +297,7 @@ export function IntakeView({
                         : "text-[#6E7872] hover:text-[#29352E]"
                     )}
                   >
-                    Live
+                    {isHi ? "लाइव" : "Live"}
                   </button>
                   {pack.scenarios.length > 1 && (
                     <select
@@ -328,7 +338,7 @@ export function IntakeView({
                         ) : (
                           <span className="tabular-nums text-[#6E7872]">{idx + 1}</span>
                         )}
-                        <span>{shortStepLabel(step.label)}</span>
+                        <span>{shortStepLabel(step.label, isHi)}</span>
                       </button>
                     );
                   })}
@@ -368,17 +378,27 @@ export function IntakeView({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold text-[#214B3B]">
-                    ✓ Saved{" "}
-                    {lastProfileUpdate.added.length + lastProfileUpdate.updated.length} detail
-                    {lastProfileUpdate.added.length + lastProfileUpdate.updated.length === 1 ? "" : "s"}
+                    {isHi ? "✓ सहेजी गई जानकारी:" : "✓ Saved"}{" "}
+                    {lastProfileUpdate.added.length + lastProfileUpdate.updated.length}{" "}
+                    {isHi
+                      ? "विवरण"
+                      : `detail${
+                          lastProfileUpdate.added.length + lastProfileUpdate.updated.length === 1
+                            ? ""
+                            : "s"
+                        }`}
                     {lastProfileUpdate.conflictsCount > 0 && (
                       <span className="ml-2 text-[#843B21]">
-                        · {lastProfileUpdate.conflictsCount} mismatch to check
+                        {isHi
+                          ? `· ${lastProfileUpdate.conflictsCount} असमानता जाँचें`
+                          : `· ${lastProfileUpdate.conflictsCount} mismatch to check`}
                       </span>
                     )}
                     {lastProfileUpdate.needsClarificationCount > 0 && (
                       <span className="ml-2 text-[#6D4908]">
-                        · {lastProfileUpdate.needsClarificationCount} to confirm
+                        {isHi
+                          ? `· ${lastProfileUpdate.needsClarificationCount} पुष्टि बाकी`
+                          : `· ${lastProfileUpdate.needsClarificationCount} to confirm`}
                       </span>
                     )}
                   </p>
@@ -412,7 +432,7 @@ export function IntakeView({
           {lastDiff && lastDiff.fromPathwayId !== lastDiff.toPathwayId && (
             <div className="animate-reveal rounded-[8px] border-l-[4px] border-l-[#C87958] bg-[#F9ECE5] px-4 py-2.5 text-[13px] text-[#843B21]">
               <p className="font-medium">
-                Your recommended licence updated:{" "}
+                {isHi ? "आपका अनुशंसित लाइसेंस अपडेट हुआ: " : "Your recommended licence updated: "}
                 <span>{lastDiff.fromPathwayLabel}</span>
                 <ArrowRight className="mx-1.5 inline h-3.5 w-3.5" />
                 <strong>{lastDiff.toPathwayLabel}</strong>
@@ -448,14 +468,26 @@ export function IntakeView({
                     >
                       {m.role === "user"
                         ? m.channel === "voice"
-                          ? "You (voice)"
+                          ? isHi
+                            ? "आप (आवाज़)"
+                            : "You (voice)"
                           : m.channel === "document"
-                          ? "You (document)"
+                          ? isHi
+                            ? "आप (दस्तावेज़)"
+                            : "You (document)"
                           : m.isScriptedDemo
-                          ? "Example input"
+                          ? isHi
+                            ? "उदाहरण इनपुट"
+                            : "Example input"
+                          : isHi
+                          ? "आप"
                           : "You"
                         : m.role === "system"
-                        ? "Heads up"
+                        ? isHi
+                          ? "ध्यान दें"
+                          : "Heads up"
+                        : isHi
+                        ? "नियमवाणी सहायक"
                         : "NiyamVani advisor"}
                     </span>
                     {modeInfo && (
@@ -499,7 +531,7 @@ export function IntakeView({
                     className="mt-2.5 inline-flex items-center gap-1 rounded-[6px] border border-[#CFC8B8] bg-[#FFFFFF] px-2.5 py-1 text-[12px] font-medium text-[#214B3B] hover:bg-[#F6F3EB]"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    Try again
+                    {isHi ? "फिर कोशिश करें" : "Try again"}
                   </button>
                 )}
 
@@ -509,9 +541,18 @@ export function IntakeView({
                       const def = pack.factFields.find((d) => d.id === f.fieldId);
                       const optLabel =
                         def?.type === "enum" && def.options && typeof f.value === "string"
-                          ? def.options.find((o) => o.value === f.value)?.label
+                          ? (() => {
+                              const opt = def.options.find((o) => o.value === f.value);
+                              return opt ? (isHi ? opt.hinglishLabel : opt.label) : null;
+                            })()
                           : null;
-                      const displayVal = optLabel ?? formatFactValue(f.value, def?.unit);
+                      const displayVal =
+                        optLabel ??
+                        (typeof f.value === "boolean" && isHi
+                          ? f.value
+                            ? "हाँ"
+                            : "नहीं"
+                          : formatFactValue(f.value, def?.unit));
                       return (
                         <span
                           key={`${f.fieldId}-${idx}`}
@@ -522,8 +563,9 @@ export function IntakeView({
                               : "bg-[#DCE5D9]/65 text-[#214B3B]"
                           )}
                         >
-                          {def?.label.split("/")[0].trim() ?? f.fieldId}:{" "}
-                          <strong>{displayVal}</strong>
+                          {(isHi ? def?.hinglishLabel : def?.label)?.split("/")[0].trim() ??
+                            f.fieldId}
+                          : <strong>{displayVal}</strong>
                           {f.ambiguous ? " (?)" : ""}
                         </span>
                       );
@@ -533,7 +575,9 @@ export function IntakeView({
 
                 {m.sourceIds && m.sourceIds.length > 0 && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
-                    <span className="text-[#6E7872]">Where this comes from:</span>
+                    <span className="text-[#6E7872]">
+                      {isHi ? "आधार स्रोत:" : "Where this comes from:"}
+                    </span>
                     {m.sourceIds.map((sid) => {
                       const src = pack.sources.find((s) => s.id === sid);
                       return (
@@ -557,7 +601,7 @@ export function IntakeView({
           {busy && (
             <div className="flex items-center gap-2 rounded-[9px] border border-[#E2DDD0] bg-[#FFFFFF] px-4 py-3 text-[13.5px] text-[#5B665F]">
               <Loader2 className="h-4 w-4 animate-spin text-[#214B3B]" />
-              Checking your details…
+              {isHi ? "आपकी जानकारी जाँची जा रही है…" : "Checking your details…"}
             </div>
           )}
 
@@ -638,7 +682,15 @@ export function IntakeView({
                   ? "animate-mic-ring bg-[#C87958] text-[#FFFFFF]"
                   : "bg-[#DCE5D9] text-[#214B3B] hover:bg-[#c5d4c0]"
               )}
-              title={recording ? "Stop listening" : "Speak in Hinglish or English"}
+              title={
+                recording
+                  ? isHi
+                    ? "रिकॉर्डिंग रोकें"
+                    : "Stop listening"
+                  : isHi
+                  ? "हिंदी या English में बोलें"
+                  : "Speak in Hinglish or English"
+              }
               aria-label="Toggle voice recording"
             >
               {recording ? (
@@ -678,8 +730,8 @@ export function IntakeView({
               type="button"
               onClick={() => audioInputRef.current?.click()}
               disabled={busy}
-              title="Upload a voice recording"
-              aria-label="Upload a voice recording"
+              title={isHi ? "वॉइस रिकॉर्डिंग अपलोड करें" : "Upload a voice recording"}
+              aria-label={isHi ? "वॉइस रिकॉर्डिंग अपलोड करें" : "Upload a voice recording"}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[7px] text-[#5B665F] transition hover:bg-[#DCE5D9]/50 hover:text-[#214B3B]"
             >
               <FileAudio strokeWidth={1.6} className="h-4 w-4" />
@@ -701,8 +753,8 @@ export function IntakeView({
               type="button"
               onClick={() => docInputRef.current?.click()}
               disabled={busy}
-              title="Attach a document or photo"
-              aria-label="Attach a document or photo"
+              title={isHi ? "दस्तावेज़ या फ़ोटो जोड़ें" : "Attach a document or photo"}
+              aria-label={isHi ? "दस्तावेज़ या फ़ोटो जोड़ें" : "Attach a document or photo"}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[7px] text-[#5B665F] transition hover:bg-[#DCE5D9]/50 hover:text-[#214B3B]"
             >
               <Paperclip strokeWidth={1.6} className="h-4 w-4" />

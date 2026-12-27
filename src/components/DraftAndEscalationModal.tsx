@@ -15,6 +15,7 @@ import { cn, formatFactValue } from "@/lib/utils";
 
 interface DraftAndEscalationModalProps {
   open: boolean;
+  lang?: "hinglish" | "english";
   initialTab?: "pack" | "draft" | "escalation";
   onClose: () => void;
   pack: JourneyPack;
@@ -27,6 +28,7 @@ interface DraftAndEscalationModalProps {
 
 export function DraftAndEscalationModal({
   open,
+  lang = "english",
   initialTab = "pack",
   onClose,
   pack,
@@ -90,10 +92,10 @@ export function DraftAndEscalationModal({
         <div className="no-print flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E4D9] bg-[#F6F3EB] px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h2 className="font-serif text-[20px] font-medium tracking-tight text-[#29352E]">
-              Download Your Summary
+              {lang !== "english" ? "अपना सारांश डाउनलोड करें" : "Download Your Summary"}
             </h2>
             <p className="text-[12.5px] text-[#68746B]">
-              {pack.title} · Preparation copy only
+              {pack.title} · {lang !== "english" ? "केवल तैयारी के लिए प्रति" : "Preparation copy only"}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -111,7 +113,7 @@ export function DraftAndEscalationModal({
               className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#214B3B] px-3 text-[12px] font-medium text-[#FFFEFA] hover:bg-[#193D31]"
             >
               <Printer className="h-3.5 w-3.5" />
-              Print / PDF
+              {lang !== "english" ? "प्रिंट / PDF" : "Print / PDF"}
             </button>
             <button
               type="button"
@@ -126,9 +128,15 @@ export function DraftAndEscalationModal({
 
         <div className="no-print flex overflow-x-auto border-b border-[#E8E4D9] bg-[#FFFEFA] px-3 sm:px-6">
           {[
-            { id: "pack", label: "Overview" },
-            { id: "draft", label: "Practice Form" },
-            { id: "escalation", label: `Official Help (${triggeredEscalations.length})` },
+            { id: "pack", label: lang !== "english" ? "सारांश" : "Overview" },
+            { id: "draft", label: lang !== "english" ? "अभ्यास फ़ॉर्म" : "Practice Form" },
+            {
+              id: "escalation",
+              label:
+                lang !== "english"
+                  ? `अधिकारी सहायता (${triggeredEscalations.length})`
+                  : `Official Help (${triggeredEscalations.length})`,
+            },
           ].map((t) => (
             <button
               key={t.id}
@@ -147,7 +155,9 @@ export function DraftAndEscalationModal({
         </div>
 
         <div className="border-b border-[#E8E4D9] bg-[#A66B24]/[0.08] px-6 py-2 text-[11.5px] font-medium text-[#7D4F18]">
-          Practice copy only — this is not submitted to the government and is not an official approval.
+          {lang !== "english"
+            ? "केवल अभ्यास प्रति — यह सरकार को नहीं भेजी गई है और यह आधिकारिक अनुमोदन नहीं है।"
+            : "Practice copy only — this is not submitted to the government and is not an official approval."}
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -156,7 +166,7 @@ export function DraftAndEscalationModal({
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8E4D9] pb-4">
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-wider text-[#68746B]">
-                    Recommended Licence
+                    {lang !== "english" ? "अनुशंसित लाइसेंस" : "Recommended Licence"}
                   </p>
                   <h3 className="mt-1 font-serif text-[22px] font-medium text-[#29352E]">
                     {evaluation.determinedPathway?.label ?? "More details needed"}
@@ -167,7 +177,9 @@ export function DraftAndEscalationModal({
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[11px] text-[#68746B]">Readiness</p>
+                  <p className="text-[11px] text-[#68746B]">
+                    {lang !== "english" ? "तैयारी" : "Readiness"}
+                  </p>
                   <p className="font-serif text-[28px] font-semibold tabular-nums text-[#214B3B]">
                     {evaluation.readinessScore}%
                   </p>

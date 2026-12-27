@@ -1091,6 +1091,7 @@ export function NiyamVaniApp() {
           {section === "business" && (
             <AuditFactsView
               pack={activePack}
+              lang={lang}
               facts={facts}
               conflicts={conflicts}
               auditLog={auditLog}
@@ -1123,6 +1124,7 @@ export function NiyamVaniApp() {
           {section === "application" && (
             <MockDraftView
               pack={activePack}
+              lang={lang}
               facts={facts}
               evaluation={evaluation}
               onDownloadJson={handleDownloadJson}
@@ -1204,6 +1206,7 @@ export function NiyamVaniApp() {
 
       <CaseSummaryRail
         pack={activePack}
+        lang={lang}
         facts={facts}
         evaluation={evaluation}
         lastDiff={lastDiff}
@@ -1219,10 +1222,11 @@ export function NiyamVaniApp() {
         onCloseDrawer={() => setSummaryDrawerOpen(false)}
       />
 
-      <SourceDrawer source={activeSource} onClose={() => setActiveSource(null)} />
+      <SourceDrawer source={activeSource} lang={lang} onClose={() => setActiveSource(null)} />
       <EvalModal open={evalOpen} onClose={() => setEvalOpen(false)} telemetry={telemetry} />
       <DraftAndEscalationModal
         open={exportModal.open}
+        lang={lang}
         initialTab={exportModal.tab}
         onClose={() => setExportModal((s) => ({ ...s, open: false }))}
         pack={activePack}

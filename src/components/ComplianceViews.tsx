@@ -68,13 +68,17 @@ const SAMPLE_DOCS = [
     src: "/images/sample-sales-projection.jpg",
     fileName: "SwadGhar_Sales_Projection_FY26.jpg",
     title: "FY26 Sales Projection Sheet",
+    titleHi: "FY26 बिक्री अनुमान पत्रक",
     caption: "Sample turnover sheet (₹1.65 Cr) — see how mismatches are caught safely.",
+    captionHi: "उदाहरण बिक्री पत्रक (₹1.65 करोड़) — देखें अंतर कैसे पकड़ा जाता है।",
   },
   {
     src: "/images/sample-herbal-label.jpg",
     fileName: "SwadGhar_Herbal_Laddoo_Label.jpg",
     title: "Ashwagandha Laddoo Label",
+    titleHi: "अश्वगंधा लड्डू लेबल",
     caption: "Sample food packet photo — see how health-claim checks appear.",
+    captionHi: "उदाहरण उत्पाद पैकेट — देखें स्वास्थ्य-दावा जाँच कैसे दिखती है।",
   },
 ];
 
@@ -147,13 +151,54 @@ const VERIFICATION_LABEL: Record<string, { label: string; cls: string }> = {
   UNVERIFIED: { label: "Needs check", cls: "bg-[#EDE9DE] text-[#5B665F]" },
 };
 
-const FRIENDLY_PROVENANCE: Record<string, string> = {
+const FRIENDLY_PROVENANCE_EN: Record<string, string> = {
   voice_turn: "From what you said",
   text_turn: "From your message",
   manual_edit: "You typed or confirmed this",
   document_upload: "Read from your uploaded file",
   scenario_step: "From the example story",
   system_derived: "Worked out from your licence type",
+};
+
+const FRIENDLY_PROVENANCE_HI: Record<string, string> = {
+  voice_turn: "आपकी बोली हुई जानकारी से",
+  text_turn: "आपके संदेश से",
+  manual_edit: "आपने खुद भरा या पुष्टि की",
+  document_upload: "अपलोड की गई फ़ाइल से पढ़ा गया",
+  scenario_step: "उदाहरण कहानी से",
+  system_derived: "आपके लाइसेंस प्रकार से निकाला गया",
+};
+
+const BUSINESS_FACT_GROUPS_HI: Record<string, { title: string; description: string }> = {
+  identity: {
+    title: "आप कौन हैं",
+    description: "आपका नाम, ब्रांड नाम और पंजीकृत कानूनी नाम अलग-अलग रहते हैं ताकि कोई अंदाज़ा न लगे।",
+  },
+  activity: {
+    title: "आप क्या बनाते या बेचते हैं",
+    description: "आपके खाद्य व्यवसाय का प्रकार और किसी विशेष हर्बल/स्वास्थ्य दावे की जानकारी।",
+  },
+  location: {
+    title: "आप कहाँ से काम करते हैं",
+    description: "आपका शहर, राज्य और क्या किचन या दुकान खुद की है या किराए पर।",
+  },
+  financial: {
+    title: "बिक्री, क्षमता और पानी",
+    description: "अनुमानित सालाना बिक्री, रोज़ाना उत्पादन, पानी का उपयोग और स्वच्छता योजना।",
+  },
+  ecommerce: {
+    title: "ऑनलाइन और अन्य राज्यों में बिक्री",
+    description: "क्या आप दूसरे राज्यों में माल भेजते हैं, ऐप्स पर बेचते हैं या आयात/निर्यात करते हैं।",
+  },
+};
+
+const VERIFICATION_LABEL_HI: Record<string, { label: string; cls: string }> = {
+  USER_CONFIRMED: { label: "✓ आपने पुष्टि की", cls: "bg-[#DCE5D9] text-[#214B3B]" },
+  DOCUMENT_SUPPORTED: { label: "दस्तावेज़ से मिला", cls: "bg-[#E6EEF2] text-[#35566B]" },
+  EXTRACTED: { label: "चैट से दर्ज", cls: "bg-[#EDE9DE] text-[#5B665F]" },
+  NEEDS_CLARIFICATION: { label: "? कृपया पुष्टि करें", cls: "bg-[#FDF3DD] text-[#6D4908] border border-[#E8C77D]" },
+  CONFLICTED: { label: "! मेल नहीं खाता", cls: "bg-[#F9ECE5] text-[#843B21] border border-[#DFB39E]" },
+  UNVERIFIED: { label: "जाँच आवश्यक", cls: "bg-[#EDE9DE] text-[#5B665F]" },
 };
 
 function cleanCustomerCopy(text: string): string {
@@ -222,18 +267,19 @@ export function ComplianceMatrixView({
     return r.status === filter;
   });
 
+  const isHi = lang !== "english";
   const filterOptions: {
     id: "all" | RequirementStatus | "blockers";
     label: string;
     count: number;
     activeCls: string;
   }[] = [
-    { id: "all", label: "All", count: evaluation.requirements.length, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
-    { id: "applicable", label: "Required", count: evaluation.counts.applicable, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
-    { id: "conditional", label: "May apply", count: evaluation.counts.conditional, activeCls: "bg-[#E8B95F] text-[#29352E]" },
-    { id: "unresolved", label: "Needs checking", count: evaluation.counts.unresolved, activeCls: "bg-[#C87958] text-[#FFFFFF]" },
-    { id: "inapplicable", label: "Not needed", count: evaluation.counts.inapplicable, activeCls: "bg-[#5B665F] text-[#FFFFFF]" },
-    { id: "blockers", label: "Still missing", count: evaluation.blockers.length, activeCls: "bg-[#843B21] text-[#FFFFFF]" },
+    { id: "all", label: isHi ? "सभी" : "All", count: evaluation.requirements.length, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
+    { id: "applicable", label: isHi ? "आवश्यक" : "Required", count: evaluation.counts.applicable, activeCls: "bg-[#214B3B] text-[#FFFFFF]" },
+    { id: "conditional", label: isHi ? "लागू हो सकता है" : "May apply", count: evaluation.counts.conditional, activeCls: "bg-[#E8B95F] text-[#29352E]" },
+    { id: "unresolved", label: isHi ? "जाँच आवश्यक" : "Needs checking", count: evaluation.counts.unresolved, activeCls: "bg-[#C87958] text-[#FFFFFF]" },
+    { id: "inapplicable", label: isHi ? "आवश्यक नहीं" : "Not needed", count: evaluation.counts.inapplicable, activeCls: "bg-[#5B665F] text-[#FFFFFF]" },
+    { id: "blockers", label: isHi ? "अभी बाकी" : "Still missing", count: evaluation.blockers.length, activeCls: "bg-[#843B21] text-[#FFFFFF]" },
   ];
 
   return (
@@ -244,14 +290,29 @@ export function ComplianceMatrixView({
             <div className="space-y-1.5 p-5 sm:p-6 md:col-span-6">
               <p className="text-[12px] font-semibold text-[#843B21]">
                 {evaluation.determinedPathway
-                  ? `For your ${evaluation.determinedPathway.label}`
+                  ? isHi
+                    ? `आपके ${evaluation.determinedPathway.label} के लिए`
+                    : `For your ${evaluation.determinedPathway.label}`
+                  : isHi
+                  ? "अब तक की जानकारी के आधार पर"
                   : "Based on what you’ve shared so far"}
               </p>
               <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[32px]">
-                What your business needs
+                {isHi ? "आपके व्यवसाय के लिए आवश्यक चीज़ें" : "What your business needs"}
               </h1>
               <p className="text-[13.5px] leading-relaxed text-[#5B665F]">
-                Tap <strong className="font-medium text-[#29352E]">Why does this apply?</strong> on any item for a plain explanation and next step.
+                {isHi ? (
+                  <>
+                    सरल भाषा में जानने के लिए किसी भी आइटम पर{" "}
+                    <strong className="font-medium text-[#29352E]">यह क्यों लागू होता है?</strong>{" "}
+                    दबाएँ।
+                  </>
+                ) : (
+                  <>
+                    Tap <strong className="font-medium text-[#29352E]">Why does this apply?</strong>{" "}
+                    on any item for a plain explanation and next step.
+                  </>
+                )}
               </p>
             </div>
             <div className="h-36 bg-[#F6F3EB] md:col-span-6 md:h-full md:min-h-[168px]">
@@ -293,7 +354,7 @@ export function ComplianceMatrixView({
         <div className="space-y-3">
           {rows.length === 0 ? (
             <div className="rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF] py-12 text-center text-[14px] text-[#5B665F]">
-              Nothing in this group right now.
+              {isHi ? "इस समूह में अभी कुछ नहीं है।" : "Nothing in this group right now."}
             </div>
           ) : (
             rows.map((r) => {
@@ -304,15 +365,25 @@ export function ComplianceMatrixView({
 
               const statusHeadline =
                 r.status === "applicable" && r.compliance === "met"
-                  ? "✓ Ready"
+                  ? isHi
+                    ? "✓ तैयार"
+                    : "✓ Ready"
                   : r.status === "applicable" && r.compliance === "unmet"
-                  ? "! Still missing"
+                  ? isHi
+                    ? "! अभी बाकी है"
+                    : "! Still missing"
                   : r.status === "conditional"
-                  ? "◔ May apply — let’s check one detail"
+                  ? isHi
+                    ? "◔ लागू हो सकता है — एक जानकारी जाँचें"
+                    : "◔ May apply — let’s check one detail"
                   : r.status === "unresolved"
-                  ? "? Needs checking"
+                  ? isHi
+                    ? "? जाँच आवश्यक"
+                    : "? Needs checking"
                   : r.status === "inapplicable"
-                  ? "— Not needed"
+                  ? isHi
+                    ? "— आवश्यक नहीं"
+                    : "— Not needed"
                   : `${st.glyph} ${st.label}`;
 
               const itemContainerCls =
@@ -361,7 +432,15 @@ export function ComplianceMatrixView({
                       onClick={() => toggleSet(setOpenWhyIds, r.def.id)}
                       className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#214B3B] transition hover:border-[#214B3B]"
                     >
-                      <span>{isWhyOpen ? "Hide details" : "Why does this apply?"}</span>
+                      <span>
+                        {isWhyOpen
+                          ? isHi
+                            ? "विवरण छुपाएँ"
+                            : "Hide details"
+                          : isHi
+                          ? "यह क्यों लागू होता है?"
+                          : "Why does this apply?"}
+                      </span>
                       {isWhyOpen ? (
                         <ChevronUp className="h-3.5 w-3.5" />
                       ) : (
@@ -376,7 +455,7 @@ export function ComplianceMatrixView({
                       {(r.status === "applicable" || r.status === "conditional") && (
                         <div className="rounded-[7px] bg-[#F6F3EB] px-3.5 py-2.5">
                           <p className="text-[11.5px] font-semibold text-[#214B3B]">
-                            What you should do next
+                            {isHi ? "अब आपको क्या करना चाहिए" : "What you should do next"}
                           </p>
                           <p className="mt-0.5 leading-relaxed text-[#29352E]">
                             {lang === "hinglish"
@@ -390,7 +469,11 @@ export function ComplianceMatrixView({
                         <div className="rounded-[7px] bg-[#FDF3DD] px-3.5 py-2.5 text-[#6D4908]">
                           <p className="font-medium">
                             {r.trace.unknownConditions.length > 0
-                              ? "We need one more answer from you before confirming whether this applies."
+                              ? isHi
+                                ? "इसकी पुष्टि करने के लिए हमें आपसे एक और जानकारी चाहिए।"
+                                : "We need one more answer from you before confirming whether this applies."
+                              : isHi
+                              ? "इसकी पुष्टि आपके स्थानीय खाद्य सुरक्षा कार्यालय से करना बेहतर है।"
                               : "This depends on a quick confirmation from your food safety office."}
                           </p>
                         </div>
@@ -404,7 +487,10 @@ export function ComplianceMatrixView({
                             className="inline-flex items-center gap-1.5 font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
                           >
                             <BookOpen strokeWidth={1.6} className="h-3.5 w-3.5 shrink-0" />
-                            <span>Source: {friendlySourceTitle(pack, primarySourceId)}</span>
+                            <span>
+                              {isHi ? "स्रोत: " : "Source: "}
+                              {friendlySourceTitle(pack, primarySourceId)}
+                            </span>
                           </button>
                         ) : (
                           <span />
@@ -415,7 +501,13 @@ export function ComplianceMatrixView({
                           onClick={() => toggleSet(setOpenTechIds, r.def.id)}
                           className="text-[12px] text-[#6E7872] underline decoration-[#D5CFC0] underline-offset-4 hover:text-[#29352E]"
                         >
-                          {isTechOpen ? "Hide technical rule check" : "For auditors: inspect rule check"}
+                          {isTechOpen
+                            ? isHi
+                              ? "तकनीकी जाँच छुपाएँ"
+                              : "Hide technical rule check"
+                            : isHi
+                            ? "ऑडिटर के लिए: तकनीकी नियम जाँच देखें"
+                            : "For auditors: inspect rule check"}
                         </button>
                       </div>
 
@@ -508,14 +600,24 @@ export function ComplianceMatrixView({
           >
             <div>
               <h2 className="font-serif text-[18px] font-medium text-[#29352E]">
-                How we picked your licence category
+                {isHi
+                  ? "हमने आपकी लाइसेंस श्रेणी कैसे चुनी"
+                  : "How we picked your licence category"}
               </h2>
               <p className="text-[12.5px] text-[#5B665F]">
-                See which licence levels match your current business details.
+                {isHi
+                  ? "देखें कि कौन-सी लाइसेंस श्रेणी आपके वर्तमान व्यवसाय विवरण से मेल खाती है।"
+                  : "See which licence levels match your current business details."}
               </p>
             </div>
             <span className="shrink-0 text-[12.5px] font-medium text-[#214B3B]">
-              {showTierTrace ? "Hide" : "Show"}
+              {showTierTrace
+                ? isHi
+                  ? "छुपाएँ"
+                  : "Hide"
+                : isHi
+                ? "देखें"
+                : "Show"}
             </span>
           </button>
 
@@ -571,6 +673,7 @@ export function DocumentVaultView({
   onUploadFile: (file: File) => void;
   onOpenSource: (id: string) => void;
 }) {
+  const isHi = lang !== "english";
   const requiredDocs = evaluation.documents.filter((d) => d.status === "applicable");
   const conditionalDocs = evaluation.documents.filter(
     (d) => d.status === "conditional" || d.status === "unresolved"
@@ -622,7 +725,17 @@ export function DocumentVaultView({
                     : "bg-[#F9ECE5] text-[#843B21]"
                 )}
               >
-                {d.uploaded ? "✓ Ready" : isConditional ? "◔ May be needed" : "! Needed"}
+                {d.uploaded
+                  ? isHi
+                    ? "✓ तैयार"
+                    : "✓ Ready"
+                  : isConditional
+                  ? isHi
+                    ? "◔ लग सकता है"
+                    : "◔ May be needed"
+                  : isHi
+                  ? "! आवश्यक"
+                  : "! Needed"}
               </span>
               <h3 className="font-serif text-[18px] font-medium leading-snug text-[#29352E]">
                 {lang === "hinglish" ? d.def.hinglishName : d.def.name}
@@ -632,14 +745,17 @@ export function DocumentVaultView({
               {lang === "hinglish" ? d.def.purposeHinglish : d.def.purposeEnglish}
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-[#6E7872]">
-              <span>Accepted: {d.def.maxSizeNote}</span>
+              <span>
+                {isHi ? "स्वीकार्य प्रारूप: " : "Accepted: "}
+                {d.def.maxSizeNote}
+              </span>
               {d.def.sourceIds[0] && (
                 <button
                   type="button"
                   onClick={() => onOpenSource(d.def.sourceIds[0])}
                   className="font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B]"
                 >
-                  Why is this asked?
+                  {isHi ? "यह क्यों माँगा गया है?" : "Why is this asked?"}
                 </button>
               )}
             </div>
@@ -659,10 +775,10 @@ export function DocumentVaultView({
           {d.uploaded ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              Ready (undo)
+              {isHi ? "तैयार (हटाएँ)" : "Ready (undo)"}
             </>
           ) : (
-            "I have this ready"
+            isHi ? "यह तैयार है" : "I have this ready"
           )}
         </button>
       </article>
@@ -675,15 +791,17 @@ export function DocumentVaultView({
         <header className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl space-y-1.5">
             <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
-              Your papers
+              {isHi ? "आपके कागज़" : "Your papers"}
             </h1>
             <p className="text-[14.5px] leading-relaxed text-[#5B665F]">
-              Arrange these papers before you apply. Upload a photo or PDF and we’ll read it and warn you if anything doesn’t match.
+              {isHi
+                ? "आवेदन करने से पहले ये कागज़ तैयार रखें। कोई PDF या फ़ोटो अपलोड करें — हम उसे पढ़ेंगे और कोई अंतर होने पर बताएँगे।"
+                : "Arrange these papers before you apply. Upload a photo or PDF and we’ll read it and warn you if anything doesn’t match."}
             </p>
           </div>
           <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[8px] bg-[#214B3B] px-4 text-[13px] font-medium text-[#FFFFFF] transition hover:bg-[#18382C]">
             <Upload strokeWidth={1.7} className="h-3.5 w-3.5" />
-            Upload PDF or Photo
+            {isHi ? "PDF या फ़ोटो अपलोड करें" : "Upload PDF or Photo"}
             <input
               id="documents-file-upload"
               type="file"
@@ -701,7 +819,9 @@ export function DocumentVaultView({
         {/* Progress strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-[#E2DDD0] bg-[#FFFFFF] px-4 py-3 text-[13px]">
           <span className="font-medium text-[#29352E]">
-            {evaluation.counts.docsUploaded} of {evaluation.counts.docsRequired} required papers ready
+            {isHi
+              ? `${evaluation.counts.docsRequired} में से ${evaluation.counts.docsUploaded} आवश्यक कागज़ तैयार`
+              : `${evaluation.counts.docsUploaded} of ${evaluation.counts.docsRequired} required papers ready`}
           </span>
           <div className="h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#ECE7DB]">
             <div
@@ -722,7 +842,9 @@ export function DocumentVaultView({
         {/* Visible Sample Document Photos */}
         <section className="rounded-[10px] border border-[#E8C77D] bg-[#FDF3DD]/65 p-4">
           <p className="text-[12.5px] font-semibold text-[#6D4908]">
-            Try scanning an example paper or product packet
+            {isHi
+              ? "उदाहरण कागज़ या उत्पाद पैकेट स्कैन करके देखें"
+              : "Try scanning an example paper or product packet"}
           </p>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {SAMPLE_DOCS.map((s) => (
@@ -736,15 +858,25 @@ export function DocumentVaultView({
                   className="h-20 w-24 shrink-0 rounded-[5px] border border-[#E2DDD0] object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-[#29352E]">{s.title}</p>
-                  <p className="mt-0.5 text-[12px] leading-snug text-[#5B665F]">{s.caption}</p>
+                  <p className="text-[13px] font-semibold text-[#29352E]">
+                    {isHi ? s.titleHi : s.title}
+                  </p>
+                  <p className="mt-0.5 text-[12px] leading-snug text-[#5B665F]">
+                    {isHi ? s.captionHi : s.caption}
+                  </p>
                   <button
                     type="button"
                     disabled={loadingSample === s.fileName}
                     onClick={() => trySampleImage(s.src, s.fileName)}
                     className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#214B3B] underline decoration-[#AABBA8] underline-offset-4 hover:decoration-[#214B3B] disabled:opacity-50"
                   >
-                    {loadingSample === s.fileName ? "Reading…" : "Try this sample"}
+                    {loadingSample === s.fileName
+                      ? isHi
+                        ? "पढ़ा जा रहा है…"
+                        : "Reading…"
+                      : isHi
+                      ? "यह उदाहरण आज़माएँ"
+                      : "Try this sample"}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -757,7 +889,9 @@ export function DocumentVaultView({
         {uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length > 0 && (
           <section className="space-y-2.5">
             <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
-              Files you uploaded ({uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length})
+              {isHi
+                ? `आपकी अपलोड की गई फ़ाइलें (${uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length})`
+                : `Files you uploaded (${uploadedDocs.filter((d) => !d.extractedSummary.startsWith("Marked ready manually")).length})`}
             </h2>
             <div className="space-y-2.5">
               {uploadedDocs
@@ -787,9 +921,15 @@ export function DocumentVaultView({
                         )}
                       >
                         {d.verificationStatus === "verified"
-                          ? "✓ Confirmed"
+                          ? isHi
+                            ? "✓ पुष्टि हुई"
+                            : "✓ Confirmed"
                           : d.verificationStatus === "mapped_unverified"
-                          ? "Matched — confirm below"
+                          ? isHi
+                            ? "मिलान हुआ — नीचे पुष्टि करें"
+                            : "Matched — confirm below"
+                          : isHi
+                          ? "चुनें यह कौन-सा कागज़ है"
                           : "Choose which paper this is"}
                       </span>
                     </div>
@@ -802,7 +942,9 @@ export function DocumentVaultView({
                         onChange={(e) => onUpdateDocType(d.id, e.target.value, false)}
                         className="h-9 w-full rounded-[6px] border border-[#CFC8B8] bg-[#FFFFFF] px-2.5 text-[12px] text-[#29352E] sm:w-auto sm:max-w-[230px]"
                       >
-                        <option value="general">Not matched yet</option>
+                        <option value="general">
+                          {isHi ? "अभी मिलान नहीं हुआ" : "Not matched yet"}
+                        </option>
                         {pack.documents.map((opt) => (
                           <option key={opt.id} value={opt.id}>
                             {lang === "hinglish" ? opt.hinglishName : opt.name}
@@ -815,7 +957,7 @@ export function DocumentVaultView({
                           onClick={() => onUpdateDocType(d.id, d.docTypeId, true)}
                           className="h-9 rounded-[6px] bg-[#214B3B] px-3 text-[12px] font-medium whitespace-nowrap text-[#FFFFFF] hover:bg-[#18382C]"
                         >
-                          Looks right
+                          {isHi ? "सही है" : "Looks right"}
                         </button>
                       )}
                     </div>
@@ -825,7 +967,8 @@ export function DocumentVaultView({
                   {d.conflictsDetected.length > 0 && (
                     <p className="ml-6 inline-flex items-center gap-1.5 font-medium text-[#843B21]">
                       <AlertTriangle className="h-4 w-4 shrink-0" />
-                      Doesn’t match earlier details: {d.conflictsDetected.join("; ")}
+                      {isHi ? "पिछली जानकारी से मेल नहीं खाता: " : "Doesn’t match earlier details: "}
+                      {d.conflictsDetected.join("; ")}
                     </p>
                   )}
                 </div>
@@ -837,7 +980,9 @@ export function DocumentVaultView({
         {/* Group 1: Required */}
         <section className="space-y-3">
           <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
-            Required papers ({requiredDocs.length})
+            {isHi
+              ? `आवश्यक कागज़ (${requiredDocs.length})`
+              : `Required papers (${requiredDocs.length})`}
           </h2>
           <div className="space-y-2.5">{requiredDocs.map(renderDocRow)}</div>
         </section>
@@ -846,7 +991,9 @@ export function DocumentVaultView({
         {conditionalDocs.length > 0 && (
           <section className="space-y-3">
             <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
-              May be needed depending on your details ({conditionalDocs.length})
+              {isHi
+                ? `स्थिति के अनुसार लग सकते हैं (${conditionalDocs.length})`
+                : `May be needed depending on your details (${conditionalDocs.length})`}
             </h2>
             <div className="space-y-2.5">{conditionalDocs.map(renderDocRow)}</div>
           </section>
@@ -860,8 +1007,12 @@ export function DocumentVaultView({
               onClick={() => setShowNotNeeded((v) => !v)}
               className="flex w-full items-center justify-between text-left text-[13px] font-medium text-[#5B665F]"
             >
-              <span>Not needed for your business right now ({notNeededDocs.length})</span>
-              <span>{showNotNeeded ? "Hide" : "Show"}</span>
+              <span>
+                {isHi
+                  ? `अभी आवश्यक नहीं (${notNeededDocs.length})`
+                  : `Not needed for your business right now (${notNeededDocs.length})`}
+              </span>
+              <span>{showNotNeeded ? (isHi ? "छुपाएँ" : "Hide") : isHi ? "देखें" : "Show"}</span>
             </button>
             {showNotNeeded && (
               <ul className="mt-3 space-y-1.5 border-t border-[#E2DDD0] pt-3 text-[13px] text-[#5B665F]">
@@ -881,17 +1032,20 @@ export function DocumentVaultView({
 /* ---------------- 3. APPLICATION PREVIEW ---------------- */
 export function MockDraftView({
   pack,
+  lang = "english",
   facts,
   evaluation,
   onDownloadJson,
   onPrint,
 }: {
   pack: JourneyPack;
+  lang?: "hinglish" | "english";
   facts: Record<string, FactEntry>;
   evaluation: PathwayEvaluation;
   onDownloadJson: () => void;
   onPrint: () => void;
 }) {
+  const isHi = lang !== "english";
   const pw = evaluation.determinedPathway;
 
   return (
@@ -900,10 +1054,12 @@ export function MockDraftView({
         <header className="no-print flex flex-wrap items-end justify-between gap-4 sm:flex-nowrap">
           <div className="min-w-0 space-y-1">
             <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
-              Application Preview
+              {isHi ? "आवेदन पूर्वावलोकन" : "Application Preview"}
             </h1>
             <p className="text-[14px] text-[#5B665F]">
-              Review every line before you visit the official government portal.
+              {isHi
+                ? "आधिकारिक सरकारी पोर्टल पर जाने से पहले हर जानकारी की जाँच करें।"
+                : "Review every line before you visit the official government portal."}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -913,7 +1069,7 @@ export function MockDraftView({
               className="inline-flex h-10 items-center gap-1.5 rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 text-[12.5px] font-medium text-[#29352E] hover:bg-[#DCE5D9]/40"
             >
               <Download className="h-3.5 w-3.5" />
-              Save copy
+              {isHi ? "प्रति सहेजें" : "Save copy"}
             </button>
             <button
               type="button"
@@ -921,7 +1077,7 @@ export function MockDraftView({
               className="inline-flex h-10 items-center gap-1.5 rounded-[7px] bg-[#214B3B] px-4 text-[12.5px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
             >
               <Printer className="h-3.5 w-3.5" />
-              Print / PDF
+              {isHi ? "प्रिंट / PDF" : "Print / PDF"}
             </button>
           </div>
         </header>
@@ -930,7 +1086,15 @@ export function MockDraftView({
         <div className="no-print flex items-start gap-2.5 rounded-[8px] border border-[#E8C77D] bg-[#FDF3DD] px-4 py-3 text-[13px] text-[#6D4908]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>Draft for your review only.</strong> Nothing here has been sent to the government, and this is not an official approval.
+            {isHi ? (
+              <>
+                <strong>केवल आपकी समीक्षा के लिए ड्राफ्ट।</strong> यह सरकार को नहीं भेजा गया है और न ही यह आधिकारिक अनुमोदन है।
+              </>
+            ) : (
+              <>
+                <strong>Draft for your review only.</strong> Nothing here has been sent to the government, and this is not an official approval.
+              </>
+            )}
           </span>
         </div>
 
@@ -939,17 +1103,21 @@ export function MockDraftView({
           <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-[#214B3B] pb-5">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#843B21]">
-                Practice Copy — Not Official
+                {isHi ? "अभ्यास प्रति — आधिकारिक नहीं" : "Practice Copy — Not Official"}
               </p>
               <h2 className="mt-1 font-serif text-[25px] font-medium leading-snug text-[#29352E]">
-                {pw ? pw.formName : "Application draft — a few details left"}
+                {pw
+                  ? pw.formName
+                  : isHi
+                  ? "आवेदन ड्राफ्ट — कुछ विवरण बाकी हैं"
+                  : "Application draft — a few details left"}
               </h2>
               <p className="mt-0.5 text-[13px] text-[#5B665F]">
                 {pw?.authority ?? pack.authority}
               </p>
             </div>
             <span className="rounded-[5px] border border-[#DFB39E] bg-[#F9ECE5] px-2.5 py-1 text-[11px] font-semibold text-[#843B21]">
-              Draft Only
+              {isHi ? "केवल ड्राफ्ट" : "Draft Only"}
             </span>
           </div>
 
@@ -957,11 +1125,17 @@ export function MockDraftView({
             <div className="py-12 text-center">
               <AlertTriangle className="mx-auto h-7 w-7 text-[#C87958]" />
               <p className="mt-3 font-serif text-[19px] font-medium text-[#29352E]">
-                Paused until a quick check is finished
+                {isHi
+                  ? "छोटी जाँच पूरी होने तक ड्राफ्ट रुका है"
+                  : "Paused until a quick check is finished"}
               </p>
               <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5B665F]">
                 {pw
-                  ? "An item needs a quick confirmation with your local food safety office first. Check Help Desk → Needs Official Help."
+                  ? isHi
+                    ? "पहले स्थानीय खाद्य सुरक्षा कार्यालय से एक विषय की पुष्टि आवश्यक है। सहायता डेस्क → अधिकारी से पूछें देखें।"
+                    : "An item needs a quick confirmation with your local food safety office first. Check Help Desk → Needs Official Help."
+                  : isHi
+                  ? "सही फ़ॉर्म भरने के लिए अपने व्यवसाय की कुछ जानकारी बताएँ।"
                   : "Share a few details about your business so we can fill in the right form."}
               </p>
             </div>
@@ -995,7 +1169,11 @@ export function MockDraftView({
                                 : "text-[#29352E]"
                             )}
                           >
-                            {missing ? "Still needed before filing" : val}
+                            {missing
+                              ? isHi
+                                ? "आवेदन से पहले आवश्यक"
+                                : "Still needed before filing"
+                              : val}
                           </dd>
                         </div>
                       );
@@ -1008,7 +1186,7 @@ export function MockDraftView({
 
           {evaluation.blockers.length > 0 && evaluation.canDraftMockSubmission && (
             <div className="mt-8 rounded-[7px] border-l-[3px] border-[#C87958] bg-[#F9ECE5] px-4 py-3 text-[13px] text-[#843B21]">
-              <strong>Arrange before official filing:</strong>{" "}
+              <strong>{isHi ? "आधिकारिक आवेदन से पहले पूरे करें:" : "Arrange before official filing:"}</strong>{" "}
               {evaluation.blockers.map((b) => b.def.title).join(", ")}.
             </div>
           )}
@@ -1021,6 +1199,7 @@ export function MockDraftView({
 /* ---------------- 4. BUSINESS DETAILS ---------------- */
 export function AuditFactsView({
   pack,
+  lang = "english",
   facts,
   conflicts,
   auditLog,
@@ -1030,6 +1209,7 @@ export function AuditFactsView({
   onRequestClarification,
 }: {
   pack: JourneyPack;
+  lang?: "hinglish" | "english";
   facts: Record<string, FactEntry>;
   conflicts: FactConflict[];
   auditLog: AuditEvent[];
@@ -1038,6 +1218,7 @@ export function AuditFactsView({
   onResolveConflict: (id: string, acceptIncoming: boolean) => void;
   onRequestClarification: (id: string) => void;
 }) {
+  const isHi = lang !== "english";
   const openConflicts = conflicts.filter((c) => !c.resolved);
   const [draftInputs, setDraftInputs] = useState<Record<string, string>>({});
 
@@ -1093,26 +1274,27 @@ export function AuditFactsView({
       <div className="mx-auto min-w-0 max-w-4xl space-y-7">
         <header className="space-y-1.5">
           <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#29352E] sm:text-[34px]">
-            Business Details
+            {isHi ? "व्यवसाय विवरण" : "Business Details"}
           </h1>
           <p className="max-w-2xl text-[14.5px] leading-relaxed text-[#5B665F]">
-            Change any answer right here and your recommended licence and paper list update immediately.
+            {isHi
+              ? "यहाँ किसी भी उत्तर को बदलें — आपका अनुशंसित लाइसेंस और कागज़ों की सूची तुरंत अपडेट हो जाएगी।"
+              : "Change any answer right here and your recommended licence and paper list update immediately."}
           </p>
         </header>
 
-        {/* Legend showing meaningful color differentiation */}
         <div className="flex flex-wrap gap-2 text-[12px]">
           <span className="rounded-[5px] bg-[#DCE5D9] px-2.5 py-1 font-medium text-[#214B3B]">
-            ✓ Confirmed by you
+            {isHi ? "✓ आपने पुष्टि की" : "✓ Confirmed by you"}
           </span>
           <span className="rounded-[5px] bg-[#E6EEF2] px-2.5 py-1 font-medium text-[#35566B]">
-            Read from a document
+            {isHi ? "दस्तावेज़ से पढ़ा गया" : "Read from a document"}
           </span>
           <span className="rounded-[5px] bg-[#EDE9DE] px-2.5 py-1 font-medium text-[#5B665F]">
-            Noted from chat
+            {isHi ? "चैट से दर्ज" : "Noted from chat"}
           </span>
           <span className="rounded-[5px] border border-[#E8C77D] bg-[#FDF3DD] px-2.5 py-1 font-medium text-[#6D4908]">
-            ? Needs confirmation
+            {isHi ? "? पुष्टि आवश्यक" : "? Needs confirmation"}
           </span>
         </div>
 
@@ -1121,7 +1303,9 @@ export function AuditFactsView({
           <section className="rounded-[10px] border border-[#DFB39E] border-l-[5px] border-l-[#C87958] bg-[#F9ECE5] p-5">
             <h2 className="flex items-center gap-2 text-[14px] font-semibold text-[#843B21]">
               <AlertTriangle className="h-4 w-4" />
-              Please choose the correct answer ({openConflicts.length})
+              {isHi
+                ? `कृपया सही उत्तर चुनें (${openConflicts.length})`
+                : `Please choose the correct answer (${openConflicts.length})`}
             </h2>
             <div className="mt-3 space-y-3">
               {openConflicts.map((c) => (
@@ -1133,7 +1317,7 @@ export function AuditFactsView({
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-[6px] bg-[#F6F3EB] p-3">
                       <p className="text-[11px] font-semibold text-[#5B665F]">
-                        Earlier answer
+                        {isHi ? "पिछला उत्तर" : "Earlier answer"}
                       </p>
                       <p className="mt-1 text-[15px] font-semibold tabular-nums text-[#214B3B]">
                         {formatFactValue(c.existingValue)}
@@ -1144,7 +1328,7 @@ export function AuditFactsView({
                     </div>
                     <div className="rounded-[6px] bg-[#FDF3DD] p-3">
                       <p className="text-[11px] font-semibold text-[#6D4908]">
-                        Newer value found
+                        {isHi ? "नया मिला मान" : "Newer value found"}
                       </p>
                       <p className="mt-1 text-[15px] font-semibold tabular-nums text-[#29352E]">
                         {formatFactValue(c.incomingValue)}
@@ -1160,21 +1344,25 @@ export function AuditFactsView({
                       onClick={() => onResolveConflict(c.id, false)}
                       className="rounded-[7px] border border-[#CFC8B8] bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] font-medium text-[#29352E] hover:bg-[#F6F3EB]"
                     >
-                      Keep {formatFactValue(c.existingValue)}
+                      {isHi
+                        ? `${formatFactValue(c.existingValue)} रखें`
+                        : `Keep ${formatFactValue(c.existingValue)}`}
                     </button>
                     <button
                       type="button"
                       onClick={() => onResolveConflict(c.id, true)}
                       className="rounded-[7px] bg-[#214B3B] px-3 py-1.5 text-[12.5px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
                     >
-                      Use {formatFactValue(c.incomingValue)}
+                      {isHi
+                        ? `${formatFactValue(c.incomingValue)} चुनें`
+                        : `Use ${formatFactValue(c.incomingValue)}`}
                     </button>
                     <button
                       type="button"
                       onClick={() => onRequestClarification(c.id)}
                       className="rounded-[7px] border border-[#E8C77D] bg-[#FDF3DD] px-3 py-1.5 text-[12.5px] font-medium text-[#6D4908] hover:bg-[#faebc9]"
                     >
-                      Check later
+                      {isHi ? "बाद में जाँचें" : "Check later"}
                     </button>
                   </div>
                 </div>
@@ -1190,8 +1378,14 @@ export function AuditFactsView({
             className="rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF] p-5 sm:p-6"
           >
             <div className="border-b border-[#E2DDD0] pb-3.5">
-              <h2 className="font-serif text-[21px] font-medium text-[#29352E]">{sec.title}</h2>
-              <p className="mt-0.5 text-[13px] text-[#5B665F]">{sec.description}</p>
+              <h2 className="font-serif text-[21px] font-medium text-[#29352E]">
+                {isHi ? BUSINESS_FACT_GROUPS_HI[sec.id]?.title ?? sec.title : sec.title}
+              </h2>
+              <p className="mt-0.5 text-[13px] text-[#5B665F]">
+                {isHi
+                  ? BUSINESS_FACT_GROUPS_HI[sec.id]?.description ?? sec.description
+                  : sec.description}
+              </p>
             </div>
 
             <div className="divide-y divide-[#E2DDD0]/75">
@@ -1199,7 +1393,9 @@ export function AuditFactsView({
                 const entry = facts[field.id];
                 const inputId = `fact-input-${field.id}`;
                 const verMeta = entry
-                  ? VERIFICATION_LABEL[entry.verificationStatus ?? "UNVERIFIED"]
+                  ? (isHi ? VERIFICATION_LABEL_HI : VERIFICATION_LABEL)[
+                      entry.verificationStatus ?? "UNVERIFIED"
+                    ]
                   : null;
 
                 return (
@@ -1213,7 +1409,7 @@ export function AuditFactsView({
                           htmlFor={inputId}
                           className="text-[14px] font-medium text-[#29352E]"
                         >
-                          {field.label}
+                          {isHi ? field.hinglishLabel : field.label}
                         </label>
                         {verMeta && (
                           <span
@@ -1228,13 +1424,17 @@ export function AuditFactsView({
                       </div>
                       {entry && (
                         <p className="mt-0.5 text-[12px] text-[#6E7872]">
-                          {FRIENDLY_PROVENANCE[entry.provenance] ?? "Saved"}
+                          {(isHi ? FRIENDLY_PROVENANCE_HI : FRIENDLY_PROVENANCE_EN)[
+                            entry.provenance
+                          ] ?? (isHi ? "सहेजा गया" : "Saved")}
                           {entry.previousValue !== undefined
-                            ? ` · changed from ${formatReadableValue(
-                                pack,
-                                field.id,
-                                entry.previousValue
-                              )}`
+                            ? isHi
+                              ? ` · पहले: ${formatReadableValue(pack, field.id, entry.previousValue)}`
+                              : ` · changed from ${formatReadableValue(
+                                  pack,
+                                  field.id,
+                                  entry.previousValue
+                                )}`
                             : ""}
                         </p>
                       )}
@@ -1252,7 +1452,7 @@ export function AuditFactsView({
                           onClick={() => onConfirmFact(field.id)}
                           className="h-9 rounded-[6px] bg-[#E8B95F] px-2.5 text-[12px] font-semibold whitespace-nowrap text-[#29352E] hover:bg-[#dca845]"
                         >
-                          Confirm
+                          {isHi ? "पुष्टि करें" : "Confirm"}
                         </button>
                       )}
 
@@ -1274,9 +1474,9 @@ export function AuditFactsView({
                           }}
                           className="h-9 w-full rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px]"
                         >
-                          <option value="">Not answered yet</option>
-                          <option value="true">Yes</option>
-                          <option value="false">No</option>
+                          <option value="">{isHi ? "अभी नहीं बताया" : "Not answered yet"}</option>
+                          <option value="true">{isHi ? "हाँ" : "Yes"}</option>
+                          <option value="false">{isHi ? "नहीं" : "No"}</option>
                         </select>
                       ) : field.type === "enum" && field.options ? (
                         <select
@@ -1288,10 +1488,10 @@ export function AuditFactsView({
                           }}
                           className="h-9 w-full min-w-0 rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px]"
                         >
-                          <option value="">Not answered yet</option>
+                          <option value="">{isHi ? "अभी नहीं बताया" : "Not answered yet"}</option>
                           {field.options.map((opt) => (
                             <option key={opt.value} value={opt.value}>
-                              {opt.label}
+                              {isHi ? opt.hinglishLabel : opt.label}
                             </option>
                           ))}
                         </select>
@@ -1323,7 +1523,15 @@ export function AuditFactsView({
                                 [field.id]: e.target.value,
                               }))
                             }
-                            placeholder={field.unit === "INR" ? "Amount in ₹" : "Add answer"}
+                            placeholder={
+                              field.unit === "INR"
+                                ? isHi
+                                  ? "राशि ₹ में"
+                                  : "Amount in ₹"
+                                : isHi
+                                ? "उत्तर लिखें"
+                                : "Add answer"
+                            }
                             className="h-9 w-full min-w-0 flex-1 rounded-[6px] border border-[#CFC8B8] bg-[#F6F3EB]/45 px-2.5 text-[13px] tabular-nums text-[#29352E] focus:border-[#214B3B] focus:bg-[#FFFFFF] sm:w-[260px] sm:flex-none"
                           />
                           {draftInputs[field.id] !== undefined && (
@@ -1331,7 +1539,7 @@ export function AuditFactsView({
                               type="submit"
                               className="h-9 rounded-[6px] bg-[#214B3B] px-3 text-[12px] font-medium text-[#FFFFFF] hover:bg-[#18382C]"
                             >
-                              Save
+                              {isHi ? "सहेजें" : "Save"}
                             </button>
                           )}
                         </form>
@@ -1347,12 +1555,16 @@ export function AuditFactsView({
         {/* Recent changes */}
         <section className="space-y-2.5">
           <h2 className="font-serif text-[20px] font-medium text-[#29352E]">
-            Recent changes ({auditLog.length})
+            {isHi
+              ? `हाल के बदलाव (${auditLog.length})`
+              : `Recent changes (${auditLog.length})`}
           </h2>
           <div className="divide-y divide-[#E2DDD0] rounded-[10px] border border-[#E2DDD0] bg-[#FFFFFF]">
             {auditLog.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-[#6E7872]">
-                Changes you make will show up here.
+                {isHi
+                  ? "आप जो भी बदलाव करेंगे, वे यहाँ दिखेंगे।"
+                  : "Changes you make will show up here."}
               </p>
             ) : (
               [...auditLog].reverse().slice(0, 20).map((ev) => (
@@ -1396,6 +1608,7 @@ export function EscalationsView({
   evaluation: PathwayEvaluation;
   onOpenSource: (id: string) => void;
 }) {
+  const isHi = lang !== "english";
   const triggered = evaluation.escalations.filter((e) => e.triggered);
 
   return (
@@ -1403,10 +1616,12 @@ export function EscalationsView({
       <div className="mx-auto max-w-3xl space-y-5">
         <div className="space-y-1">
           <h2 className="font-serif text-[24px] font-medium text-[#29352E]">
-            Needs Official Help
+            {isHi ? "अधिकारी से पुष्टि आवश्यक" : "Needs Official Help"}
           </h2>
           <p className="text-[14px] text-[#5B665F]">
-            Some decisions are safer to confirm directly with your local food safety office. Bring these questions with you.
+            {isHi
+              ? "कुछ मामलों की पुष्टि सीधे अपने स्थानीय खाद्य सुरक्षा कार्यालय से करना सुरक्षित रहता है। ये सवाल अपने साथ रखें।"
+              : "Some decisions are safer to confirm directly with your local food safety office. Bring these questions with you."}
           </p>
         </div>
 
@@ -1414,10 +1629,14 @@ export function EscalationsView({
           <div className="rounded-[10px] border border-[#AABBA8] bg-[#FFFFFF] px-6 py-12 text-center">
             <AllClearMotif className="mx-auto h-14 w-14" />
             <p className="mt-3 font-serif text-[20px] font-medium text-[#29352E]">
-              Everything looks straightforward so far
+              {isHi
+                ? "अब तक सब कुछ स्पष्ट और सीधा दिख रहा है"
+                : "Everything looks straightforward so far"}
             </p>
             <p className="mx-auto mt-1 max-w-md text-[13.5px] text-[#5B665F]">
-              If anything needs special confirmation from an officer, we’ll place it calmly right here with ready questions to ask.
+              {isHi
+                ? "यदि किसी बात के लिए अधिकारी की पुष्टि ज़रूरी होगी, तो वह सवालों सहित यहाँ दिखेगी।"
+                : "If anything needs special confirmation from an officer, we’ll place it calmly right here with ready questions to ask."}
             </p>
           </div>
         ) : (
@@ -1442,24 +1661,33 @@ export function EscalationsView({
                           : "bg-[#FDF3DD] text-[#6D4908]"
                       )}
                     >
-                      {esc.def.severity === "critical" ? "! Important check" : "◔ Worth confirming"}
+                      {esc.def.severity === "critical"
+                        ? isHi
+                          ? "! महत्वपूर्ण जाँच"
+                          : "! Important check"
+                        : isHi
+                        ? "◔ पुष्टि करने योग्य"
+                        : "◔ Worth confirming"}
                     </span>
                     <h3 className="mt-2 font-serif text-[20px] font-medium text-[#29352E]">
                       {esc.def.title}
                     </h3>
                   </div>
                   <span className="text-[12.5px] text-[#5B665F]">
-                    Ask: {esc.def.authorityBody}
+                    {isHi ? "संपर्क: " : "Ask: "}
+                    {esc.def.authorityBody}
                   </span>
                 </div>
 
                 <p className="text-[14px] leading-relaxed text-[#29352E]">
-                  {lang === "hinglish" ? esc.def.reasonHinglish : esc.def.reasonEnglish}
+                  {isHi ? esc.def.reasonHinglish : esc.def.reasonEnglish}
                 </p>
 
                 <div className="rounded-[8px] bg-[#F6F3EB] px-4 py-3.5">
                   <p className="text-[12px] font-semibold text-[#214B3B]">
-                    Questions you can ask the officer
+                    {isHi
+                      ? "अधिकारी से पूछे जाने वाले सवाल"
+                      : "Questions you can ask the officer"}
                   </p>
                   <ol className="mt-2 list-decimal space-y-1.5 pl-4 text-[13.5px] text-[#29352E]">
                     {esc.def.questionsForAuthority.map((q, i) => (

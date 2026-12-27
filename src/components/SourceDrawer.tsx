@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface SourceDrawerProps {
   source: SourceClause | null;
+  lang?: "hinglish" | "english";
   onClose: () => void;
 }
 
@@ -24,7 +25,8 @@ const VERIF_BADGE: Record<string, string> = {
   LEGAL_REVIEW_REQUIRED: "bg-[#B54D44]/12 text-[#B54D44]",
 };
 
-export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
+export function SourceDrawer({ source, lang = "english", onClose }: SourceDrawerProps) {
+  const isHi = lang !== "english";
   useEffect(() => {
     if (!source) return;
     const onKey = (e: KeyboardEvent) => {
@@ -93,14 +95,14 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
           <dl className="grid grid-cols-1 gap-3 rounded-[12px] border border-[#E8E4D9] bg-[#F6F3EB]/60 p-4 text-[12.5px]">
             <div>
               <dt className="text-[10.5px] font-medium uppercase tracking-wider text-[#68746B]">
-                Official Citation
+                {isHi ? "आधिकारिक संदर्भ" : "Official Citation"}
               </dt>
               <dd className="mt-0.5 font-medium text-[#29352E]">{source.citation}</dd>
             </div>
             {source.documentNumber && (
               <div>
                 <dt className="text-[10.5px] font-medium uppercase tracking-wider text-[#68746B]">
-                  Document / File No.
+                  {isHi ? "दस्तावेज़ / फ़ाइल संख्या" : "Document / File No."}
                 </dt>
                 <dd className="mt-0.5 font-mono text-[11.5px] text-[#214B3B]">
                   {source.documentNumber}
@@ -110,7 +112,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
             {source.sectionOrClause && (
               <div>
                 <dt className="text-[10.5px] font-medium uppercase tracking-wider text-[#68746B]">
-                  Regulation / Clause / Schedule
+                  {isHi ? "नियम / धारा / अनुसूची" : "Regulation / Clause / Schedule"}
                 </dt>
                 <dd className="mt-0.5 text-[#29352E]">{source.sectionOrClause}</dd>
               </div>
@@ -119,7 +121,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               {source.authorityTier && (
                 <div>
                   <dt className="text-[10px] uppercase tracking-wider text-[#68746B]">
-                    Authority Tier
+                    {isHi ? "प्राधिकरण स्तर" : "Authority Tier"}
                   </dt>
                   <dd className="mt-0.5 capitalize text-[#29352E]">
                     {source.authorityTier.replace("_", " ")}
@@ -128,7 +130,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               )}
               <div>
                 <dt className="text-[10px] uppercase tracking-wider text-[#68746B]">
-                  Effective Date
+                  {isHi ? "लागू तिथि" : "Effective Date"}
                 </dt>
                 <dd className="mt-0.5 font-mono text-[11.5px] tabular-nums text-[#29352E]">
                   {source.effectiveDate}
@@ -137,7 +139,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               {source.publicationDate && (
                 <div>
                   <dt className="text-[10px] uppercase tracking-wider text-[#68746B]">
-                    Published
+                    {isHi ? "प्रकाशन तिथि" : "Published"}
                   </dt>
                   <dd className="mt-0.5 font-mono text-[11.5px] tabular-nums text-[#68746B]">
                     {source.publicationDate}
@@ -147,7 +149,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               {source.lastVerifiedDate && (
                 <div>
                   <dt className="text-[10px] uppercase tracking-wider text-[#68746B]">
-                    Last Verified
+                    {isHi ? "अंतिम सत्यापन" : "Last Verified"}
                   </dt>
                   <dd className="mt-0.5 font-mono text-[11.5px] tabular-nums text-[#68746B]">
                     {source.lastVerifiedDate}
@@ -157,7 +159,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               {source.supersededDate && (
                 <div className="col-span-2">
                   <dt className="text-[10px] uppercase tracking-wider text-[#B54D44]">
-                    Superseded Date
+                    {isHi ? "समाप्त तिथि" : "Superseded Date"}
                   </dt>
                   <dd className="mt-0.5 font-mono text-[11.5px] text-[#B54D44]">
                     {source.supersededDate}
@@ -170,7 +172,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
 
           <div>
             <p className="text-[10.5px] font-medium uppercase tracking-wider text-[#68746B]">
-              Summary Excerpt
+              {isHi ? "सारांश अंश" : "Summary Excerpt"}
             </p>
             <blockquote className="mt-2 rounded-r-[10px] border-l-2 border-[#214B3B] bg-[#DCE5D9]/35 py-3 pl-4 pr-3 font-serif text-[14px] leading-relaxed text-[#29352E]">
               {source.excerpt}
@@ -179,7 +181,9 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
 
           {source.legacyNote && (
             <div className="rounded-[12px] border border-[#E8E4D9] bg-[#F6F3EB]/70 p-3.5 text-[12.5px] text-[#68746B]">
-              <p className="font-semibold text-[#29352E]">Version Change Note</p>
+              <p className="font-semibold text-[#29352E]">
+                {isHi ? "संस्करण परिवर्तन नोट" : "Version Change Note"}
+              </p>
               <p className="mt-1 leading-relaxed">{source.legacyNote}</p>
             </div>
           )}
@@ -191,7 +195,7 @@ export function SourceDrawer({ source, onClose }: SourceDrawerProps) {
               rel="noopener noreferrer"
               className="inline-flex h-10 items-center gap-1.5 rounded-[10px] border border-[#E8E4D9] bg-[#F6F3EB] px-3.5 text-[12.5px] font-medium text-[#214B3B] transition hover:bg-[#DCE5D9]/70"
             >
-              Visit official government portal
+              {isHi ? "आधिकारिक सरकारी पोर्टल खोलें" : "Visit official government portal"}
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           ) : (
